@@ -1,0 +1,181 @@
+ <!DOCTYPE html>                                                                                                         <html lang="zh-CN">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>冷链温度检查 - 物流评价平台</title>
+      <script src="https://cdn.tailwindcss.com"></script>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+      <script>
+          tailwind.config = {
+              theme: {
+                  extend: {
+                      colors: {
+                          brand: '#C6211A',
+                          brandLight: '#FF6D3A',
+                          success: '#0D904F',
+                          warning: '#FF9900',
+                          danger: '#D93025'
+                      }
+                  }
+              }
+          }
+      </script>
+      <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
+      </style>
+  </head>
+  <body class="bg-gray-100">
+
+      <div class="mx-auto" style="width: 375px; min-height: 100vh; background: #f5f5f5;">
+
+          <!-- 顶部导航 -->
+          <div class="bg-white px-4 py-3 flex items-center justify-between sticky top-0 z-50 border-b border-gray-100">
+              <div class="flex items-center space-x-2">
+                  <i class="fas fa-arrow-left text-gray-600"></i>
+                  <span class="text-base font-medium text-gray-800">冷链温度检查</span>
+              </div>
+          </div>
+
+          <!-- 配送单信息卡片 -->
+          <div class="bg-white mx-3 mt-3 rounded-xl shadow-sm overflow-hidden">
+              <div class="bg-brand px-4 py-2">
+                  <div class="flex items-center justify-between">
+                      <span class="text-white text-sm">配送单号</span>
+                      <span class="text-white font-medium">DZ-20260401-0892</span>
+                  </div>
+              </div>
+              <div class="px-4 py-3">
+                  <div class="flex items-center justify-between text-sm">
+                      <span class="text-gray-500">华东物流仓</span>
+                      <span class="text-gray-400">→</span>
+                      <span class="text-gray-800">第85号门店</span>
+                  </div>
+              </div>
+          </div>
+
+          <!-- 温度输入卡片 -->
+          <div class="bg-white mx-3 mt-3 rounded-xl shadow-sm p-4">
+              <div class="text-gray-800 font-medium mb-4">检测温度</div>
+
+              <!-- 温度类型切换 -->
+              <div class="flex bg-gray-100 rounded-lg p-1 mb-4">
+                  <button id="tab-cold" class="flex-1 py-2.5 rounded-md text-sm font-medium bg-white text-brand
+  shadow-sm" onclick="switchTab('cold')">
+                      冷冻
+                  </button>
+                  <button id="tab-frozen" class="flex-1 py-2.5 rounded-md text-sm font-medium text-gray-500"
+  onclick="switchTab('frozen')">
+                      冷藏
+                  </button>
+              </div>
+
+              <!-- 温度显示 -->
+              <div class="bg-gray-50 rounded-xl p-6 mb-4">
+                  <div class="text-center">
+                      <div class="text-gray-400 text-xs mb-1">当前温度（℃）</div>
+                      <div class="text-4xl font-bold text-gray-800">-18.5</div>
+                  </div>
+              </div>
+
+              <!-- 温度输入 -->
+              <div class="space-y-3">
+                  <div class="flex items-center space-x-2">
+                      <input type="number" value="-18.5" class="flex-1 px-4 py-3 bg-gray-50 rounded-xl text-center
+  text-xl text-gray-800 border border-gray-200 focus:border-brand focus:outline-none">
+                      <span class="text-gray-500 text-sm">℃</span>
+                  </div>
+              </div>
+
+              <!-- 温度标准提示 -->
+              <div class="mt-4 flex items-center text-sm">
+                  <i class="fas fa-info-circle text-brand mr-2"></i>
+                  <span class="text-gray-500">标准：冷冻 <span class="text-brand font-medium">-18℃</span>，冷藏 <span
+  class="text-brand font-medium">0-6℃</span></span>
+              </div>
+          </div>
+
+          <!-- 上传照片卡片 -->
+          <div class="bg-white mx-3 mt-3 rounded-xl shadow-sm p-4">
+              <div class="flex items-center justify-between mb-3">
+                  <div class="text-gray-800 font-medium">温度记录照片</div>
+                  <span class="text-xs text-gray-400">最多3张</span>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                  <div class="w-20 h-20 bg-gray-100 rounded-xl flex items-center justify-center border border-gray-200
+  relative">
+                      <i class="fas fa-image text-gray-300 text-xl"></i>
+                      <button class="absolute -top-2 -right-2 w-5 h-5 bg-danger text-white rounded-full flex
+  items-center justify-center">
+                          <i class="fas fa-times text-xs"></i>
+                      </button>
+                  </div>
+                  <div class="w-20 h-20 bg-gray-100 rounded-xl flex items-center justify-center border border-gray-200
+  relative">
+                      <i class="fas fa-image text-gray-300 text-xl"></i>
+                      <button class="absolute -top-2 -right-2 w-5 h-5 bg-danger text-white rounded-full flex
+  items-center justify-center">
+                          <i class="fas fa-times text-xs"></i>
+                      </button>
+                  </div>
+                  <div class="w-20 h-20 bg-brand/5 rounded-xl flex flex-col items-center justify-center border-2
+  border-dashed border-brand/30 cursor-pointer">
+                      <i class="fas fa-plus text-brand/50 mb-1"></i>
+                      <span class="text-brand/50 text-xs">添加</span>
+                  </div>
+              </div>
+          </div>
+
+          <!-- 异常记录（折叠） -->
+          <div class="mx-3 mt-3 bg-white rounded-xl shadow-sm overflow-hidden">
+              <div class="px-4 py-3 bg-warning/10 border-l-4 border-warning flex items-center justify-between"
+  onclick="toggleAbnormal()">
+                  <div class="flex items-center">
+                      <i class="fas fa-exclamation-triangle text-warning mr-2"></i>
+                      <span class="text-warning text-sm font-medium">温度异常</span>
+                  </div>
+                  <i id="arrow" class="fas fa-chevron-down text-gray-400 text-xs transition-transform"></i>
+              </div>
+              <div id="abnormal-content" class="hidden px-4 pb-4">
+                  <div class="text-gray-500 text-xs mb-2">异常原因（可多选）</div>
+                  <div class="flex flex-wrap gap-2 mb-3">
+                      <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-600">设备故障</span>
+                      <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-600">开门时间过长</span>
+                      <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-600">外部环境</span>
+                      <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-600">其他</span>
+                  </div>
+                  <textarea class="w-full px-3 py-2 bg-gray-50 rounded-lg text-sm resize-none border border-gray-200"
+  rows="2" placeholder="补充说明（选填）"></textarea>
+              </div>
+          </div>
+
+          <!-- 底部提交按钮 -->
+          <div class="mx-3 mt-6 mb-6">
+              <button class="w-full py-3.5 bg-brand text-white rounded-xl text-base font-medium shadow-lg">
+                  提交记录
+              </button>
+          </div>
+
+      </div>
+
+      <script>
+          function switchTab(tab) {
+              const tabCold = document.getElementById('tab-cold');
+              const tabFrozen = document.getElementById('tab-frozen');
+              if (tab === 'cold') {
+                  tabCold.className = 'flex-1 py-2.5 rounded-md text-sm font-medium bg-white text-brand shadow-sm';
+                  tabFrozen.className = 'flex-1 py-2.5 rounded-md text-sm font-medium text-gray-500';
+              } else {
+                  tabFrozen.className = 'flex-1 py-2.5 rounded-md text-sm font-medium bg-white text-brand shadow-sm';
+                  tabCold.className = 'flex-1 py-2.5 rounded-md text-sm font-medium text-gray-500';
+              }
+          }
+          function toggleAbnormal() {
+              const content = document.getElementById('abnormal-content');
+              const arrow = document.getElementById('arrow');
+              content.classList.toggle('hidden');
+              arrow.classList.toggle('rotate-180');
+          }
+      </script>
+
+  </body>
+  </html>

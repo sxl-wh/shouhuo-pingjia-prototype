@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷链温度检查 - 物流评价平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#C6211A',
+                        brandLight: '#FF6D3A',
+                        success: '#0D904F',
+                        warning: '#FF9900',
+                        danger: '#D93025'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="mx-auto relative" style="width: 375px; min-height: 100vh; background: #f5f5f5;">
+
+        <!-- 页面内容（可滚动） -->
+        <div class="pb-20 overflow-y-auto" style="height: 100vh;">
+
+        <!-- 顶部导航 -->
+        <div class="bg-white px-4 py-2 flex items-center justify-between sticky top-0 z-50 border-b border-gray-100">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-arrow-left text-gray-600"></i>
+                <span class="text-base font-medium text-gray-800">收车检查</span>
+            </div>
+        </div>
+
+        <!-- 装载号信息卡片 -->
+        <div class="bg-white mx-3 mt-2 rounded-lg shadow-sm overflow-hidden">
+            <div class="bg-brand px-3 py-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-white text-xs">装载号</span>
+                    <span class="text-white font-medium text-sm">W001250831000025</span>
+                </div>
+            </div>
+            <div class="px-3 py-2">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-gray-500">威海仓</span>
+                    <span class="text-gray-400">→</span>
+                    <span class="text-gray-800">中心店</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 温度检测卡片 -->
+        <div class="bg-white mx-3 mt-2 rounded-lg shadow-sm p-3">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-gray-800 font-medium text-sm">温度检测</span>
+                <span class="text-xs text-gray-400"><i class="fas fa-info-circle text-brand mr-0.5"></i>标准：<span class="text-brand">-18℃</span>冷冻 / <span class="text-brand">0-6℃</span>冷藏</span>
+            </div>
+
+            <!-- 温度类型切换 - 紧凑标签样式 -->
+            <div class="flex gap-1 mb-2">
+                <button id="tab-cold" class="px-4 py-1.5 text-xs font-medium bg-brand text-white rounded-md transition-all duration-200 w-16" onclick="switchTab('cold')">
+                    冷冻
+                </button>
+                <button id="tab-frozen" class="px-4 py-1.5 text-xs font-medium bg-gray-100 text-gray-500 rounded-md transition-all duration-200 w-16" onclick="switchTab('frozen')">
+                    冷藏
+                </button>
+            </div>
+
+            <!-- 实测温度输入 + 判断结果一行 -->
+            <div class="flex items-center gap-2">
+                <div class="bg-gray-50 rounded-lg px-3 py-2 flex-1 flex items-center justify-center gap-1">
+                    <span class="text-gray-400 text-xs">实测</span>
+                    <input type="number" id="temp-input" value="-18.5" step="0.1" class="w-14 bg-white rounded-lg text-center text-base font-bold text-gray-800 border border-gray-200 focus:border-brand focus:outline-none">
+                    <span class="text-gray-500 text-xs">℃</span>
+                </div>
+                <div id="temp-result" class="px-3 py-2 bg-success/10 rounded-lg flex items-center gap-1">
+                    <i class="fas fa-check-circle text-success text-xs"></i>
+                    <span class="text-success text-xs font-medium">达标</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 车辆检查卡片 -->
+        <div class="bg-white mx-3 mt-2 rounded-lg shadow-sm p-3">
+            <div class="text-gray-800 font-medium text-sm mb-2">车辆检查</div>
+
+            <!-- 检查项一行一个 -->
+            <div class="space-y-3">
+                <!-- 密封条检查 -->
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-600 text-xs">密封条是否完好</span>
+                    <div class="flex space-x-2">
+                        <button id="seal-ok" class="px-3 py-1.5 bg-success text-white rounded-lg text-xs whitespace-nowrap w-20" onclick="selectSeal('ok')">
+                            <i class="fas fa-check mr-1"></i>完好
+                        </button>
+                        <button id="seal-bad" class="px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20" onclick="selectSeal('bad')">
+                            <i class="fas fa-times mr-1"></i>异常
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 冷链车卫生 -->
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-600 text-xs">冷链车是否卫生</span>
+                    <div class="flex space-x-2">
+                        <button id="hygiene-ok" class="px-3 py-1.5 bg-success text-white rounded-lg text-xs whitespace-nowrap w-20" onclick="selectHygiene('ok')">
+                            <i class="fas fa-check mr-1"></i>干净
+                        </button>
+                        <button id="hygiene-bad" class="px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20" onclick="selectHygiene('bad')">
+                            <i class="fas fa-times mr-1"></i>异常
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 气味检查 -->
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-600 text-xs">有无不良气味</span>
+                    <div class="flex space-x-2">
+                        <button id="smell-ok" class="px-3 py-1.5 bg-success text-white rounded-lg text-xs whitespace-nowrap w-20" onclick="selectSmell('ok')">
+                            <i class="fas fa-check mr-1"></i>无异味
+                        </button>
+                        <button id="smell-bad" class="px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20" onclick="selectSmell('bad')">
+                            <i class="fas fa-times mr-1"></i>异常
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 上传照片卡片 -->
+        <div class="bg-white mx-3 mt-2 rounded-lg shadow-sm p-3">
+            <div class="flex items-center justify-between mb-2">
+                <div class="text-gray-800 font-medium text-sm">现场照片</div>
+                <span class="text-xs text-gray-400">最多9张</span>
+            </div>
+            <div class="text-gray-500 text-xs mb-2">可拍摄温度记录、密封条、车厢卫生等</div>
+            <div class="flex gap-2">
+                <div class="w-14 h-14 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200 relative">
+                    <i class="fas fa-image text-gray-300 text-lg"></i>
+                    <button class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-danger text-white rounded-full flex items-center justify-center">
+                        <i class="fas fa-times text-xs"></i>
+                    </button>
+                </div>
+                <div class="w-14 h-14 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200 relative">
+                    <i class="fas fa-image text-gray-300 text-lg"></i>
+                    <button class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-danger text-white rounded-full flex items-center justify-center">
+                        <i class="fas fa-times text-xs"></i>
+                    </button>
+                </div>
+                <div class="w-14 h-14 bg-brand/5 rounded-lg flex flex-col items-center justify-center border-2 border-dashed border-brand/30 cursor-pointer">
+                    <i class="fas fa-plus text-brand/50 text-sm"></i>
+                    <span class="text-brand/50 text-xs">添加</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 备注卡片 -->
+        <div class="bg-white mx-3 mt-2 rounded-lg shadow-sm p-3">
+            <div class="text-gray-800 font-medium text-sm mb-2">备注说明</div>
+            <textarea class="w-full px-3 py-2 bg-gray-50 rounded-lg text-sm resize-none border border-gray-200 focus:border-brand focus:outline-none" rows="2" placeholder="补充说明检查异常情况..."></textarea>
+        </div>
+
+        <!-- 底部提交按钮 -->
+        <div class="mx-3 mt-3 mb-3">
+            <button class="w-full py-3 bg-brand text-white rounded-xl text-sm font-medium shadow-lg">
+                提交检查
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            const tabCold = document.getElementById('tab-cold');
+            const tabFrozen = document.getElementById('tab-frozen');
+            const tempInput = document.getElementById('temp-input');
+
+            if (tab === 'cold') {
+                tabCold.className = 'px-4 py-1.5 text-xs font-medium bg-brand text-white rounded-md transition-all duration-200 w-16';
+                tabFrozen.className = 'px-4 py-1.5 text-xs font-medium bg-gray-100 text-gray-500 rounded-md transition-all duration-200 w-16';
+                tempInput.placeholder = '-18.0';
+            } else {
+                tabFrozen.className = 'px-4 py-1.5 text-xs font-medium bg-brand text-white rounded-md transition-all duration-200 w-16';
+                tabCold.className = 'px-4 py-1.5 text-xs font-medium bg-gray-100 text-gray-500 rounded-md transition-all duration-200 w-16';
+                tempInput.placeholder = '0~6';
+            }
+        }
+
+        function selectSeal(status) {
+            const btnOk = document.getElementById('seal-ok');
+            const btnBad = document.getElementById('seal-bad');
+            if (status === 'ok') {
+                btnOk.className = 'px-3 py-1.5 bg-success text-white rounded-lg text-xs whitespace-nowrap w-20';
+                btnBad.className = 'px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20';
+            } else {
+                btnBad.className = 'px-3 py-1.5 bg-danger text-white rounded-lg text-xs whitespace-nowrap w-20';
+                btnOk.className = 'px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20';
+            }
+        }
+
+        function selectHygiene(status) {
+            const btnOk = document.getElementById('hygiene-ok');
+            const btnBad = document.getElementById('hygiene-bad');
+            if (status === 'ok') {
+                btnOk.className = 'px-3 py-1.5 bg-success text-white rounded-lg text-xs whitespace-nowrap w-20';
+                btnBad.className = 'px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20';
+            } else {
+                btnBad.className = 'px-3 py-1.5 bg-danger text-white rounded-lg text-xs whitespace-nowrap w-20';
+                btnOk.className = 'px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20';
+            }
+        }
+
+        function selectSmell(status) {
+            const btnOk = document.getElementById('smell-ok');
+            const btnBad = document.getElementById('smell-bad');
+            if (status === 'ok') {
+                btnOk.className = 'px-3 py-1.5 bg-success text-white rounded-lg text-xs whitespace-nowrap w-20';
+                btnBad.className = 'px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20';
+            } else {
+                btnBad.className = 'px-3 py-1.5 bg-danger text-white rounded-lg text-xs whitespace-nowrap w-20';
+                btnOk.className = 'px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20';
+            }
+        }
+    </script>
+
+        </div><!-- 结束页面内容滚动区域 -->
+
+        <!-- 底部导航栏 -->
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[375px] bg-white border-t border-gray-200 px-2 py-2 z-50">
+            <div class="flex justify-around items-center">
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-xs mt-1">首页</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-clipboard-list text-lg"></i>
+                    <span class="text-xs mt-1">评价记录</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-chart-bar text-lg"></i>
+                    <span class="text-xs mt-1">数据看板</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-user text-lg"></i>
+                    <span class="text-xs mt-1">我的</span>
+                </div>
+            </div>
+        </div>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+  <!DOCTYPE html>                                                                                                         <html lang="zh-CN">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>冷链温度检查 - 物流评价平台</title>
+      <script src="https://cdn.tailwindcss.com"></script>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+      <script>
+          tailwind.config = {
+              theme: {
+                  extend: {
+                      colors: {
+                          brand: '#C6211A',
+                          brandLight: '#FF6D3A',
+                          success: '#0D904F',
+                          warning: '#FF9900',
+                          danger: '#D93025'
+                      }
+                  }
+              }
+          }
+      </script>
+      <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
+      </style>
+  </head>
+  <body class="bg-gray-100">
+
+      <!-- 飞书小程序外框 -->
+      <div class="mx-auto" style="width: 375px; min-height: 100vh; background: #f5f5f5;">
+
+          <!-- 顶部状态栏 -->
+          <div class="bg-brand text-white px-4 py-3 flex items-center justify-between sticky top-0 z-50">
+              <div class="flex items-center space-x-2">
+                  <i class="fas fa-arrow-left"></i>
+                  <span class="text-base font-medium">冷链温度检查</span>
+              </div>
+              <div class="text-xs opacity-80">收车人</div>
+          </div>
+
+          <!-- 配送单信息卡片 -->
+          <div class="bg-white mx-3 mt-3 rounded-lg p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                  <span class="text-gray-500 text-xs">配送单号</span>
+                  <span class="text-brand text-sm font-medium">DZ-20260401-0892</span>
+              </div>
+              <div class="flex items-center justify-between mb-2">
+                  <span class="text-gray-500 text-xs">物流公司</span>
+                  <span class="text-gray-800 text-sm">华东物流仓</span>
+              </div>
+              <div class="flex items-center justify-between">
+                  <span class="text-gray-500 text-xs">预计到店</span>
+                  <span class="text-gray-800 text-sm">14:00</span>
+              </div>
+          </div>
+
+          <!-- 温度检测区域 -->
+          <div class="bg-white mx-3 mt-3 rounded-lg p-4 shadow-sm">
+              <div class="text-gray-800 text-sm font-medium mb-4">温度检测</div>
+
+              <!-- 温度类型切换 -->
+              <div class="flex rounded-lg overflow-hidden border border-gray-200 mb-4">
+                  <button id="btn-cold" class="flex-1 py-3 text-sm font-medium bg-brand text-white"
+  onclick="switchType('cold')">
+                      冷冻（-18℃）
+                  </button>
+                  <button id="btn-frozen" class="flex-1 py-3 text-sm font-medium bg-gray-50 text-gray-600"
+  onclick="switchType('frozen')">
+                      冷藏（0-6℃）
+                  </button>
+              </div>
+
+              <!-- 温度显示 -->
+              <div class="bg-gray-50 rounded-lg p-6 text-center mb-4">
+                  <div class="text-gray-500 text-xs mb-2">当前检测温度</div>
+                  <div id="temp-display" class="text-5xl font-bold text-gray-800">--.-</div>
+                  <div class="text-gray-400 text-sm mt-1">℃</div>
+              </div>
+
+              <!-- 设备状态 -->
+              <div class="flex items-center justify-between text-xs text-gray-500 mb-4">
+                  <div class="flex items-center">
+                      <i class="fas fa-bluetooth-bluetooth text-brand mr-1"></i>
+                      <span>设备已连接</span>
+                  </div>
+                  <div class="text-success"><i class="fas fa-circle text-success mr-1"
+  style="font-size:6px"></i>待机中</div>
+              </div>
+
+              <!-- 快捷温度输入（备用） -->
+              <div class="border-t border-gray-100 pt-4">
+                  <div class="text-gray-500 text-xs mb-2">手动输入（备用）</div>
+                  <div class="flex items-center space-x-2">
+                      <input type="number" placeholder="-18.0" class="flex-1 px-3 py-2 border border-gray-200 rounded-lg
+   text-sm">
+                      <span class="text-gray-500 text-sm">℃</span>
+                      <button class="px-4 py-2 bg-brand text-white rounded-lg text-sm">确认</button>
+                  </div>
+              </div>
+          </div>
+
+          <!-- 异常记录（条件显示） -->
+          <div id="abnormal-panel" class="bg-white mx-3 mt-3 rounded-lg p-4 shadow-sm border-l-4 border-warning hidden">
+              <div class="flex items-center justify-between mb-3">
+                  <span class="text-warning text-sm font-medium flex items-center">
+                      <i class="fas fa-exclamation-triangle mr-2"></i>温度异常
+                  </span>
+              </div>
+              <div class="text-gray-500 text-xs mb-2">异常原因（可多选）</div>
+              <div class="flex flex-wrap gap-2">
+                  <span class="px-3 py-1 bg-gray-100 rounded-full text-xs text-gray-600">设备故障</span>
+                  <span class="px-3 py-1 bg-gray-100 rounded-full text-xs text-gray-600">开门时间过长</span>
+                  <span class="px-3 py-1 bg-gray-100 rounded-full text-xs text-gray-600">外部环境</span>
+                  <span class="px-3 py-1 bg-gray-100 rounded-full text-xs text-gray-600">其他</span>
+              </div>
+              <textarea class="w-full mt-3 px-3 py-2 border border-gray-200 rounded-lg text-sm resize-none" rows="2"
+  placeholder="补充说明（选填）"></textarea>
+          </div>
+
+          <!-- 底部操作栏 -->
+          <div class="bg-white px-3 py-4 mt-3 shadow-lg sticky bottom-0">
+              <button class="w-full py-3 bg-brand text-white rounded-lg text-sm font-medium">
+                  提交温度记录
+              </button>
+          </div>
+
+      </div>
+
+      <script>
+          function switchType(type) {
+              const btnCold = document.getElementById('btn-cold');
+              const btnFrozen = document.getElementById('btn-frozen');
+              if (type === 'cold') {
+                  btnCold.className = 'flex-1 py-3 text-sm font-medium bg-brand text-white';
+                  btnFrozen.className = 'flex-1 py-3 text-sm font-medium bg-gray-50 text-gray-600';
+              } else {
+                  btnFrozen.className = 'flex-1 py-3 text-sm font-medium bg-brand text-white';
+                  btnCold.className = 'flex-1 py-3 text-sm font-medium bg-gray-50 text-gray-600';
+              }
+          }
+      </script>
+
+  </body>
+  </html>

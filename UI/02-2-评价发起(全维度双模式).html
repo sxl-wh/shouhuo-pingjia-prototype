@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能评价 - 物流评价平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#C6211A',
+                        brandLight: '#FF6D3A',
+                        success: '#0D904F',
+                        warning: '#FF9900',
+                        danger: '#D93025'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
+        .mode-active { display: block; }
+        .mode-inactive { display: none; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="mx-auto relative" style="width: 375px; min-height: 100vh; background: #f5f5f5;">
+
+        <div class="pb-24 overflow-y-auto" style="height: 100vh;">
+
+        <!-- 顶部导航 -->
+        <div class="bg-white px-4 py-3 flex items-center justify-between sticky top-0 z-50 border-b border-gray-100">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-arrow-left text-gray-600"></i>
+                <span class="text-base font-medium text-gray-800">智能评价</span>
+            </div>
+            <div class="flex items-center">
+                <span class="px-2 py-0.5 bg-success/10 text-success text-xs rounded">
+                    <i class="fas fa-robot mr-1"></i>AI辅助
+                </span>
+            </div>
+        </div>
+
+        <!-- 车辆信息 -->
+        <div class="mx-3 mt-3 bg-white rounded-xl shadow-sm p-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-snowflake text-blue-500 text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="text-gray-800 font-medium">鲁K66666</div>
+                        <div class="text-gray-400 text-xs">威海仓 → 中心店</div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-xs text-gray-400">装载号</div>
+                    <div class="text-sm text-gray-800">WZZB20250401001</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 柜组选择 -->
+        <div class="mx-3 mt-3 bg-white rounded-xl shadow-sm p-4">
+            <div class="text-gray-800 font-medium mb-3">选择评价柜组</div>
+
+            <!-- 下拉多选 -->
+            <div class="relative">
+                <button type="button" class="w-full px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-200 text-left flex items-center justify-between hover:border-gray-300 focus:border-brand focus:outline-none" onclick="toggleDropdown()">
+                    <span class="text-sm text-gray-500" id="selected-text">请选择柜组（可多选）</span>
+                    <i class="fas fa-chevron-down text-gray-400 text-xs transition-transform" id="dropdown-arrow"></i>
+                </button>
+
+                <!-- 下拉面板 -->
+                <div id="dropdown-panel" class="absolute left-0 right-0 mt-1 bg-white rounded-lg border border-gray-200 shadow-lg z-10 hidden" style="max-height: 240px; overflow-y: auto;">
+                    <div class="p-2 border-b border-gray-100 sticky top-0 bg-white flex items-center justify-between">
+                        <input type="text" class="flex-1 px-3 py-2 bg-gray-50 rounded text-sm border border-gray-200 focus:border-brand focus:outline-none" placeholder="搜索柜组..." oninput="filterOptions(this.value)">
+                        <button class="ml-2 px-3 py-2 bg-brand text-white rounded text-xs hover:bg-brand/90" onclick="selectAll()">全选</button>
+                    </div>
+                    <div class="p-2 space-y-1" id="options-list">
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">冻品组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">水果组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">干货组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">日配组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">乳品组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">饮料组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">粮油组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">调味组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">零食组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">洗护组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">生鲜组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">熟食组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">糕点组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">文具组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">家电组</span>
+                        </label>
+                        <label class="flex items-center p-2 rounded hover:bg-gray-50 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 text-brand rounded mr-3" onchange="updateSelected()">
+                            <span class="text-sm text-gray-700">厨具组</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 已选标签显示 -->
+            <div class="flex flex-wrap gap-2 mt-3" id="selected-tags"></div>
+        </div>
+
+        <script>
+            let isOpen = false;
+
+            function toggleDropdown() {
+                const panel = document.getElementById('dropdown-panel');
+                const arrow = document.getElementById('dropdown-arrow');
+                isOpen = !isOpen;
+                if (isOpen) {
+                    panel.classList.remove('hidden');
+                    arrow.style.transform = 'rotate(180deg)';
+                } else {
+                    panel.classList.add('hidden');
+                    arrow.style.transform = 'rotate(0deg)';
+                }
+            }
+
+            function updateSelected() {
+                const checked = document.querySelectorAll('#options-list input[type="checkbox"]:checked');
+                const tagsContainer = document.getElementById('selected-tags');
+                const selectedText = document.getElementById('selected-text');
+                const count = checked.length;
+
+                if (count > 0) {
+                    selectedText.innerHTML = `已选择 <span class="text-brand font-medium">${count}</span> 个柜组`;
+                    selectedText.className = 'text-sm text-gray-700';
+                    tagsContainer.innerHTML = Array.from(checked).map(cb => {
+                        const label = cb.nextElementSibling.textContent;
+                        return `<span class="inline-flex items-center px-2 py-1 bg-brand/10 text-brand rounded text-xs">${label} <i class="fas fa-times ml-1 cursor-pointer" onclick="this.parentElement.remove(); cb.checked=false; updateSelected();"></i></span>`;
+                    }).join('');
+                } else {
+                    selectedText.innerHTML = '请选择柜组（可多选）';
+                    selectedText.className = 'text-sm text-gray-500';
+                    tagsContainer.innerHTML = '';
+                }
+            }
+
+            function filterOptions(query) {
+                const options = document.querySelectorAll('#options-list label');
+                options.forEach(label => {
+                    const text = label.querySelector('span').textContent.toLowerCase();
+                    if (text.includes(query.toLowerCase())) {
+                        label.style.display = '';
+                    } else {
+                        label.style.display = 'none';
+                    }
+                });
+            }
+
+            function selectAll() {
+                const checkboxes = document.querySelectorAll('#options-list input[type="checkbox"]');
+                checkboxes.forEach(cb => {
+                    if (cb.closest('label').style.display !== 'none') {
+                        cb.checked = true;
+                    }
+                });
+                updateSelected();
+            }
+
+            // 点击外部关闭
+            document.addEventListener('click', function(e) {
+                const dropdown = document.querySelector('.relative');
+                if (!dropdown.contains(e.target)) {
+                    document.getElementById('dropdown-panel').classList.add('hidden');
+                    document.getElementById('dropdown-arrow').style.transform = 'rotate(0deg)';
+                    isOpen = false;
+                }
+            });
+        </script>
+
+        <!-- 评价类型提示 -->
+        <div class="mx-3 mt-3 bg-brand/5 rounded-lg border border-brand/20 p-3">
+            <div class="flex items-start">
+                <i class="fas fa-clipboard-list text-brand mr-2 mt-0.5"></i>
+                <div class="text-xs text-gray-600">
+                    <strong>收货评价</strong>：各柜组可同时评价，系统自动合并到同一装载号
+                    <br><span class="text-gray-400">如需上货后发现新问题，请在<strong>追加评价</strong>中提交</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 评价维度 -->
+        <div class="mx-3 mt-3 bg-white rounded-xl shadow-sm p-4">
+
+            <div class="text-gray-800 font-medium mb-4">评价维度 <span class="text-gray-400 text-sm font-normal">(共100分)</span></div>
+
+            <!-- ========== 维度1：配送时效（满分15分） ========== -->
+            <div class="border border-gray-200 rounded-xl p-4 mb-3">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center">
+                        <span class="w-6 h-6 bg-blue-100 text-blue-600 rounded text-xs flex items-center justify-center mr-2">1</span>
+                        <span class="text-gray-800 font-medium">配送时效</span>
+                        <span class="ml-2 text-xs text-gray-400">(满分15分)</span>
+                    </div>
+                    <span class="text-brand font-medium">15分</span>
+                </div>
+
+                <!-- 模式切换 -->
+                <div class="flex bg-gray-100 rounded-lg p-1 mb-3">
+                    <button class="flex-1 py-1.5 rounded-md text-xs font-medium bg-success text-white mode-btn" data-mode="ai" onclick="switchMode(this, 'dim1')">AI辅助</button>
+                    <button class="flex-1 py-1.5 rounded-md text-xs font-medium text-gray-500 mode-btn" data-mode="manual" onclick="switchMode(this, 'dim1')">人工评价</button>
+                </div>
+
+                <!-- AI辅助模式 -->
+                <div class="mode-content mode-active" data-dim="dim1" data-mode="ai">
+                    <div class="bg-blue-50 rounded-lg p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-blue-600 text-xs font-medium"><i class="fas fa-robot mr-1"></i>AI自动采集</span>
+                            <span class="text-success text-xs"><i class="fas fa-check-circle mr-1"></i>已完成</span>
+                        </div>
+                        <div class="space-y-1 text-xs text-gray-600">
+                            <div class="flex items-center justify-between">
+                                <span>预计到达</span>
+                                <span class="font-medium">14:30</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>实际到达</span>
+                                <span class="font-medium text-success">14:28 <span class="text-gray-400">(早2分钟)</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 人工模式 -->
+                <div class="mode-content mode-inactive" data-dim="dim1" data-mode="manual">
+                    <div class="bg-gray-50 rounded-lg p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-gray-700">实际到店时间</span>
+                            <span class="text-xs text-gray-400">预计14:30</span>
+                        </div>
+                        <input type="time" id="arrival-time" class="w-full px-3 py-2 bg-white rounded border border-gray-200 text-sm focus:border-brand focus:outline-none" value="14:28" onchange="calcDim1Score()">
+                    </div>
+                    <div class="mt-3 flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">得分</span>
+                        <div class="text-right">
+                            <span class="text-lg font-bold text-success" id="dim1-score">15</span>
+                            <span class="text-gray-400 text-xs">/15分</span>
+                        </div>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-2">
+                        <i class="fas fa-info-circle mr-1"></i>按时到达得满分；每延迟30分钟扣3分，延迟>2小时不得分
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== 维度2：商品完好（满分40分） ========== -->
+            <div class="border border-brand/30 rounded-xl p-4 mb-3 bg-brand/5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center">
+                        <span class="w-6 h-6 bg-brand/20 text-brand rounded text-xs flex items-center justify-center mr-2">2</span>
+                        <span class="text-gray-800 font-medium">商品完好</span>
+                        <span class="ml-2 text-xs text-gray-400">(满分40分)</span>
+                    </div>
+                    <span class="text-brand font-medium">35分</span>
+                </div>
+
+                <!-- 模式切换 -->
+                <div class="flex bg-gray-100 rounded-lg p-1 mb-3">
+                    <button class="flex-1 py-1.5 rounded-md text-xs font-medium bg-success text-white mode-btn" data-mode="ai" onclick="switchMode(this, 'dim2')">AI辅助</button>
+                    <button class="flex-1 py-1.5 rounded-md text-xs font-medium text-gray-500 mode-btn" data-mode="manual" onclick="switchMode(this, 'dim2')">人工评价</button>
+                </div>
+
+                <!-- AI辅助模式 -->
+                <div class="mode-content mode-active" data-dim="dim2" data-mode="ai">
+                    <!-- 冷链温控（收车检查数据，只读） -->
+                    <div class="bg-blue-50 rounded-lg p-2 mb-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <i class="fas fa-snowflake text-blue-500 mr-2"></i>
+                                <span class="text-xs text-gray-600">冷链温控</span>
+                                <span class="ml-1.5 px-1.5 py-0.5 bg-blue-100 text-blue-600 rounded text-xs">收车检查</span>
+                            </div>
+                            <span class="text-success text-xs"><i class="fas fa-check-circle mr-1"></i>-18°C 正常</span>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-gray-500 text-xs">拍照AI识别破损</span>
+                            <button class="text-xs text-brand"><i class="fas fa-camera mr-1"></i>拍照</button>
+                        </div>
+                        <div class="flex space-x-2">
+                            <div class="w-14 h-14 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 cursor-pointer hover:border-brand">
+                                <i class="fas fa-plus text-gray-400"></i>
+                            </div>
+                            <div class="relative w-14 h-14">
+                                <div class="w-full h-full bg-gray-200 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-image text-gray-400"></i>
+                                </div>
+                                <div class="absolute -top-1 -right-1 w-4 h-4 bg-danger text-white rounded-full flex items-center justify-center">
+                                    <i class="fas fa-exclamation text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 rounded-lg p-2 text-xs mb-2">
+                        <div class="text-blue-600 font-medium mb-1"><i class="fas fa-robot mr-1"></i>AI识别结果</div>
+                        <div class="text-gray-600"><span class="text-danger">●</span> 王老吉×1 - 罐体凹陷</div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mb-2">
+                        <span class="px-2 py-0.5 bg-danger/10 border border-danger text-danger rounded text-xs"><i class="fas fa-check mr-1"></i>商品破损 -1件</span>
+                        <span class="px-2 py-0.5 bg-gray-100 border border-gray-300 text-gray-500 rounded text-xs cursor-pointer hover:border-gray-400">+ 包装破损</span>
+                    </div>
+                </div>
+
+                <!-- 人工模式 -->
+                <div class="mode-content mode-inactive" data-dim="dim2" data-mode="manual">
+                    <div class="space-y-3">
+                        <!-- 商品破损率 -->
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-700">商品破损率</span>
+                                <span class="text-xs text-gray-400">满分10分</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="number" class="w-20 px-3 py-2 bg-white rounded border border-gray-200 text-sm text-center focus:border-brand focus:outline-none" id="dim2_破损数量" value="0" min="0" oninput="calcDim2Score()">
+                                <span class="text-xs text-gray-500">件</span>
+                                <span class="flex-1 text-xs text-gray-400 text-right">
+                                    每破损1件扣1分，>10件不得分
+                                </span>
+                            </div>
+                            <div class="mt-2 flex justify-between text-xs">
+                                <span class="text-gray-500">扣分：<span id="dim2_破损扣分" class="text-danger">0</span>分</span>
+                                <span class="text-gray-500">得分：<span id="dim2_破损得分" class="text-success">10</span>分</span>
+                            </div>
+                        </div>
+                        <!-- 冷链商品温控（收车检查数据，只读） -->
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center">
+                                    <span class="text-sm text-gray-700">冷链商品温控</span>
+                                    <span class="ml-2 px-1.5 py-0.5 bg-blue-100 text-blue-600 rounded text-xs">收车检查</span>
+                                </div>
+                                <span class="text-xs text-gray-400">满分10分</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-snowflake text-blue-500"></i>
+                                    <span class="text-sm text-gray-700">车厢温度</span>
+                                    <span class="text-sm font-medium text-blue-600">-18°C</span>
+                                </div>
+                                <span class="text-success text-xs"><i class="fas fa-check-circle mr-1"></i>正常</span>
+                            </div>
+                            <div class="mt-2 flex justify-between text-xs">
+                                <span class="text-gray-500">扣分：<span class="text-danger">0</span>分</span>
+                                <span class="text-gray-500">得分：<span class="text-success">10</span>分</span>
+                            </div>
+                        </div>
+                        <!-- 包装完整性 -->
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-700">包装完整性</span>
+                                <span class="text-xs text-gray-400">满分5分</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="number" class="w-20 px-3 py-2 bg-white rounded border border-gray-200 text-sm text-center focus:border-brand focus:outline-none" id="dim2_包装问题" value="0" min="0" oninput="calcDim2Score()">
+                                <span class="text-xs text-gray-500">处问题</span>
+                                <span class="flex-1 text-xs text-gray-400 text-right">
+                                    每1处扣1分，>5处不得分
+                                </span>
+                            </div>
+                            <div class="mt-2 flex justify-between text-xs">
+                                <span class="text-gray-500">扣分：<span id="dim2_包装扣分" class="text-danger">0</span>分</span>
+                                <span class="text-gray-500">得分：<span id="dim2_包装得分" class="text-success">5</span>分</span>
+                            </div>
+                        </div>
+                        <!-- 商品质量达标率 -->
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-700">商品质量达标率</span>
+                                <span class="text-xs text-gray-400">满分15分</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="number" class="w-20 px-3 py-2 bg-white rounded border border-gray-200 text-sm text-center focus:border-brand focus:outline-none" id="dim2_质量问题" value="0" min="0" oninput="calcDim2Score()">
+                                <span class="text-xs text-gray-500">件次问题</span>
+                                <span class="flex-1 text-xs text-gray-400 text-right">
+                                    每出现1次扣5分，>3次不得分
+                                </span>
+                            </div>
+                            <div class="mt-2 flex justify-between text-xs">
+                                <span class="text-gray-500">扣分：<span id="dim2_质量扣分" class="text-danger">0</span>分</span>
+                                <span class="text-gray-500">得分：<span id="dim2_质量得分" class="text-success">15</span>分</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== 维度3：配送准确（满分30分） ========== -->
+            <div class="border border-gray-200 rounded-xl p-4 mb-3">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center">
+                        <span class="w-6 h-6 bg-warning/20 text-warning rounded text-xs flex items-center justify-center mr-2">3</span>
+                        <span class="text-gray-800 font-medium">配送准确</span>
+                        <span class="ml-2 text-xs text-gray-400">(满分30分)</span>
+                    </div>
+                    <span class="text-brand font-medium">24分</span>
+                </div>
+
+                <!-- 模式切换 -->
+                <div class="flex bg-gray-100 rounded-lg p-1 mb-3">
+                    <button class="flex-1 py-1.5 rounded-md text-xs font-medium text-gray-500 mode-btn" data-mode="ai" onclick="switchMode(this, 'dim3')">AI辅助</button>
+                    <button class="flex-1 py-1.5 rounded-md text-xs font-medium bg-success text-white mode-btn" data-mode="manual" onclick="switchMode(this, 'dim3')">人工评价</button>
+                </div>
+
+                <!-- AI辅助模式 -->
+                <div class="mode-content mode-inactive" data-dim="dim3" data-mode="ai">
+                    <div class="mb-2">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-gray-500 text-xs">扫码或拍照统计</span>
+                            <div class="flex space-x-2">
+                                <button class="text-xs text-brand"><i class="fas fa-barcode mr-1"></i>扫码</button>
+                                <button class="text-xs text-brand"><i class="fas fa-camera mr-1"></i>拍照</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 rounded-lg p-2 text-xs mb-2">
+                        <div class="text-blue-600 font-medium mb-1"><i class="fas fa-robot mr-1"></i>AI统计结果</div>
+                        <div class="space-y-0.5 text-gray-600">
+                            <div class="flex justify-between"><span>应收商品</span><span class="font-medium">20件</span></div>
+                            <div class="flex justify-between"><span>实收商品</span><span class="font-medium text-warning">18件</span></div>
+                            <div class="flex justify-between"><span>差异</span><span class="font-medium text-danger">少2件</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 人工模式 -->
+                <div class="mode-content mode-active" data-dim="dim3" data-mode="manual">
+                    <div class="space-y-3">
+                        <!-- 商品错发率 -->
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-700">商品错发率</span>
+                                <span class="text-xs text-gray-400">满分15分</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="number" class="w-20 px-3 py-2 bg-white rounded border border-gray-200 text-sm text-center focus:border-brand focus:outline-none" id="dim3_错发数量" value="0" min="0" oninput="calcDim3Score()">
+                                <span class="text-xs text-gray-500">件</span>
+                                <span class="flex-1 text-xs text-gray-400 text-right">
+                                    错发率0得满分，每错发1件扣2分；>5件不得分
+                                </span>
+                            </div>
+                            <div class="mt-2 flex justify-between text-xs">
+                                <span class="text-gray-500">扣分：<span id="dim3_错发扣分" class="text-danger">0</span>分</span>
+                                <span class="text-gray-500">得分：<span id="dim3_错发得分" class="text-success">15</span>分</span>
+                            </div>
+                        </div>
+                        <!-- 商品漏发率 -->
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-700">商品漏发率</span>
+                                <span class="text-xs text-gray-400">满分15分</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="number" class="w-20 px-3 py-2 bg-white rounded border border-gray-200 text-sm text-center focus:border-brand focus:outline-none" id="dim3_漏发数量" value="0" min="0" oninput="calcDim3Score()">
+                                <span class="text-xs text-gray-500">件</span>
+                                <span class="flex-1 text-xs text-gray-400 text-right">
+                                    漏发率0得满分，每漏发1件扣3分；>5件不得分
+                                </span>
+                            </div>
+                            <div class="mt-2 flex justify-between text-xs">
+                                <span class="text-gray-500">扣分：<span id="dim3_漏发扣分" class="text-danger">0</span>分</span>
+                                <span class="text-gray-500">得分：<span id="dim3_漏发得分" class="text-success">15</span>分</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== 维度4：服务规范（满分15分） ========== -->
+            <div class="border border-gray-200 rounded-xl p-4 mb-3">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center">
+                        <span class="w-6 h-6 bg-gray-200 text-gray-600 rounded text-xs flex items-center justify-center mr-2">4</span>
+                        <span class="text-gray-800 font-medium">服务规范</span>
+                        <span class="ml-2 text-xs text-gray-400">(满分15分)</span>
+                    </div>
+                    <span class="text-brand font-medium">15分</span>
+                </div>
+
+                <!-- 模式切换 -->
+                <div class="flex bg-gray-100 rounded-lg p-1 mb-3">
+                    <button class="flex-1 py-1.5 rounded-md text-xs font-medium bg-gray-300 text-gray-600 mode-btn" data-mode="ai" onclick="switchMode(this, 'dim4')">AI辅助</button>
+                    <button class="flex-1 py-1.5 rounded-md text-xs font-medium bg-brand text-white mode-btn" data-mode="manual" onclick="switchMode(this, 'dim4')">人工评价</button>
+                </div>
+
+                <!-- AI辅助模式 -->
+                <div class="mode-content mode-inactive" data-dim="dim4" data-mode="ai">
+                    <div class="space-y-2 text-xs">
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <div>
+                                <span class="text-gray-600">交接配合度</span>
+                                <div class="text-gray-400 text-xs mt-0.5">AI参考：历史配合率92%</div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">-</button>
+                                <span class="w-8 text-center font-medium">4</span>
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">+</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <div>
+                                <span class="text-gray-600">问题响应速度</span>
+                                <div class="text-gray-400 text-xs mt-0.5">AI记录：平均响应2.5h</div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">-</button>
+                                <span class="w-8 text-center font-medium">3</span>
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">+</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <div>
+                                <span class="text-gray-600">问题解决率</span>
+                                <div class="text-gray-400 text-xs mt-0.5">AI参考：历史解决率85%</div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">-</button>
+                                <span class="w-8 text-center font-medium">4</span>
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">+</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <div>
+                                <span class="text-gray-600">投诉处理满意度</span>
+                                <div class="text-gray-400 text-xs mt-0.5">请参考历史评价</div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">-</button>
+                                <span class="w-8 text-center font-medium">3</span>
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 人工模式 -->
+                <div class="mode-content mode-active" data-dim="dim4" data-mode="manual">
+                    <div class="space-y-2 text-xs">
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <span class="text-gray-600">交接配合度</span>
+                            <div class="flex items-center space-x-1">
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">-</button>
+                                <span class="w-8 text-center font-medium">4</span>
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">+</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <span class="text-gray-600">问题响应速度</span>
+                            <div class="flex items-center space-x-1">
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">-</button>
+                                <span class="w-8 text-center font-medium">4</span>
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">+</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <span class="text-gray-600">问题解决率</span>
+                            <div class="flex items-center space-x-1">
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">-</button>
+                                <span class="w-8 text-center font-medium">4</span>
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">+</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <span class="text-gray-600">投诉处理满意度</span>
+                            <div class="flex items-center space-x-1">
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">-</button>
+                                <span class="w-8 text-center font-medium">3</span>
+                                <button class="w-6 h-6 bg-gray-200 rounded text-gray-500 hover:bg-gray-300">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 综合评分 -->
+        <div class="mx-3 mt-3 bg-white rounded-xl shadow-sm p-4 mb-4">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-gray-800 font-medium">综合评分</span>
+                <span class="text-xs text-gray-400">自动计算</span>
+            </div>
+            <div class="flex items-center justify-center py-3 bg-gradient-to-r from-brand/5 to-brandLight/5 rounded-xl">
+                <div class="text-center">
+                    <div class="text-5xl font-bold text-brand">88</div>
+                    <div class="text-gray-400 text-sm">综合评分</div>
+                </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-gray-100 grid grid-cols-2 gap-2 text-xs">
+                <div class="flex justify-between"><span class="text-gray-500">配送时效</span><span class="text-success">+15分</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">商品完好</span><span class="text-danger">-5分</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">配送准确</span><span class="text-warning">-6分</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">服务规范</span><span class="text-gray-800">+14分</span></div>
+            </div>
+        </div>
+
+        <!-- 照片上传 -->
+        <div class="mx-3 mt-3 bg-white rounded-xl shadow-sm p-4 mb-4">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-gray-800 font-medium">上传凭证</span>
+                <span class="text-xs text-gray-400">最多9张</span>
+            </div>
+            <div class="flex flex-wrap gap-2" id="photo-upload">
+                <!-- 已有照片 -->
+                <div class="relative w-20 h-20">
+                    <div class="w-full h-full bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
+                        <i class="fas fa-image text-gray-300 text-2xl"></i>
+                    </div>
+                    <button class="absolute -top-1 -right-1 w-5 h-5 bg-danger text-white rounded-full flex items-center justify-center text-xs" onclick="removePhoto(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="relative w-20 h-20">
+                    <div class="w-full h-full bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
+                        <i class="fas fa-image text-gray-300 text-2xl"></i>
+                    </div>
+                    <button class="absolute -top-1 -right-1 w-5 h-5 bg-danger text-white rounded-full flex items-center justify-center text-xs" onclick="removePhoto(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="relative w-20 h-20">
+                    <div class="w-full h-full bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
+                        <i class="fas fa-image text-gray-300 text-2xl"></i>
+                    </div>
+                    <button class="absolute -top-1 -right-1 w-5 h-5 bg-danger text-white rounded-full flex items-center justify-center text-xs" onclick="removePhoto(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <!-- 添加按钮 -->
+                <div class="w-20 h-20 bg-gray-50 rounded-lg flex flex-col items-center justify-center border-2 border-dashed border-gray-300 cursor-pointer hover:border-brand" onclick="addPhoto()" id="add-photo-btn">
+                    <i class="fas fa-plus text-gray-400"></i>
+                    <span class="text-xs text-gray-400 mt-1">添加</span>
+                </div>
+            </div>
+            <div class="mt-2 text-xs text-gray-400">
+                <i class="fas fa-info-circle mr-1"></i>可上传问题照片作为评价凭证
+            </div>
+        </div>
+
+        <!-- 提交 -->
+        <div class="mx-3 pb-6">
+            <button class="w-full py-3 bg-brand text-white rounded-lg text-sm font-medium">
+                确认提交评价
+            </button>
+        </div>
+
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[375px] bg-white border-t border-gray-200 px-2 py-2 z-50">
+            <div class="flex justify-around items-center">
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-home text-lg"></i><span class="text-xs mt-1">首页</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-clipboard-list text-lg"></i><span class="text-xs mt-1">评价记录</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-chart-bar text-lg"></i><span class="text-xs mt-1">数据看板</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-user text-lg"></i><span class="text-xs mt-1">我的</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function switchMode(btn, dim) {
+            // 切换按钮状态
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.mode-btn').forEach(b => {
+                b.className = 'flex-1 py-1.5 rounded-md text-xs font-medium text-gray-500 mode-btn';
+            });
+            btn.className = 'flex-1 py-1.5 rounded-md text-xs font-medium bg-success text-white mode-btn';
+
+            // 切换内容显示
+            const mode = btn.dataset.mode;
+            document.querySelectorAll(`.mode-content[data-dim="${dim}"]`).forEach(content => {
+                if (content.dataset.mode === mode) {
+                    content.className = 'mode-content mode-active';
+                } else {
+                    content.className = 'mode-content mode-inactive';
+                }
+            });
+        }
+
+        let photoCount = 3;
+
+        function addPhoto() {
+            if (photoCount >= 9) {
+                alert('最多只能上传9张图片');
+                return;
+            }
+            const container = document.getElementById('photo-upload');
+            const addBtn = document.getElementById('add-photo-btn');
+            const newPhoto = document.createElement('div');
+            newPhoto.className = 'relative w-20 h-20';
+            newPhoto.innerHTML = `
+                <div class="w-full h-full bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
+                    <i class="fas fa-image text-gray-300 text-2xl"></i>
+                </div>
+                <button class="absolute -top-1 -right-1 w-5 h-5 bg-danger text-white rounded-full flex items-center justify-center text-xs" onclick="removePhoto(this)">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            container.insertBefore(newPhoto, addBtn);
+            photoCount++;
+            if (photoCount >= 9) {
+                addBtn.style.display = 'none';
+            }
+        }
+
+        function removePhoto(btn) {
+            btn.parentElement.remove();
+            photoCount--;
+            const addBtn = document.getElementById('add-photo-btn');
+            addBtn.style.display = '';
+        }
+
+        // 维度1评分计算
+        function calcDim1Score() {
+            const expectedTime = '14:30';
+            const arrivalInput = document.getElementById('arrival-time');
+            const arrivalTime = arrivalInput.value;
+
+            if (!arrivalTime) {
+                document.getElementById('dim1-score').textContent = '15';
+                return;
+            }
+
+            const [expectedH, expectedM] = expectedTime.split(':').map(Number);
+            const [arrivalH, arrivalM] = arrivalTime.split(':').map(Number);
+
+            const expectedMinutes = expectedH * 60 + expectedM;
+            const arrivalMinutes = arrivalH * 60 + arrivalM;
+
+            const diff = arrivalMinutes - expectedMinutes;
+            let score = 15;
+
+            if (diff > 0) {
+                // 延迟
+                if (diff > 120) {
+                    score = 0;
+                } else {
+                    score = Math.max(0, 15 - Math.floor(diff / 30) * 3);
+                }
+            }
+
+            const scoreEl = document.getElementById('dim1-score');
+            scoreEl.textContent = score;
+            scoreEl.className = score === 15 ? 'text-lg font-bold text-success' : 'text-lg font-bold text-warning';
+        }
+
+        // 维度2评分计算（冷链温控来自收车检查，只读）
+        function calcDim2Score() {
+            // 商品破损率
+            const damaged = parseInt(document.getElementById('dim2_破损数量').value) || 0;
+            const damagedDeduction = damaged > 10 ? 10 : damaged;
+            const damagedScore = 10 - damagedDeduction;
+            document.getElementById('dim2_破损扣分').textContent = damagedDeduction;
+            document.getElementById('dim2_破损得分').textContent = damagedScore;
+
+            // 冷链温控（来自收车检查，只读，默认满分10分）
+            // 包装完整性
+            const packaging = parseInt(document.getElementById('dim2_包装问题').value) || 0;
+            const packagingDeduction = packaging > 5 ? 5 : packaging;
+            const packagingScore = 5 - packagingDeduction;
+            document.getElementById('dim2_包装扣分').textContent = packagingDeduction;
+            document.getElementById('dim2_包装得分').textContent = packagingScore;
+
+            // 商品质量达标率
+            const quality = parseInt(document.getElementById('dim2_质量问题').value) || 0;
+            const qualityDeduction = quality > 3 ? 15 : quality * 5;
+            const qualityScore = 15 - qualityDeduction;
+            document.getElementById('dim2_质量扣分').textContent = qualityDeduction;
+            document.getElementById('dim2_质量得分').textContent = qualityScore;
+
+            // 总分（冷链温控固定10分）
+            const total = damagedScore + 10 + packagingScore + qualityScore;
+            document.getElementById('dim2_total').textContent = total;
+        }
+
+        // 维度3评分计算
+        function calcDim3Score() {
+            // 商品错发率
+            const wrong = parseInt(document.getElementById('dim3_错发数量').value) || 0;
+            const wrongDeduction = wrong > 5 ? 15 : wrong * 2;
+            const wrongScore = 15 - wrongDeduction;
+            document.getElementById('dim3_错发扣分').textContent = wrongDeduction;
+            document.getElementById('dim3_错发得分').textContent = wrongScore;
+
+            // 商品漏发率
+            const missing = parseInt(document.getElementById('dim3_漏发数量').value) || 0;
+            const missingDeduction = missing > 5 ? 15 : missing * 3;
+            const missingScore = 15 - missingDeduction;
+            document.getElementById('dim3_漏发扣分').textContent = missingDeduction;
+            document.getElementById('dim3_漏发得分').textContent = missingScore;
+
+            // 总分
+            const total = wrongScore + missingScore;
+            document.getElementById('dim3_total').textContent = total;
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待回复评价 - 物流评价平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#C6211A',
+                        brandLight: '#FF6D3A',
+                        success: '#0D904F',
+                        warning: '#FF9900',
+                        danger: '#D93025'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="mx-auto relative" style="width: 375px; min-height: 100vh; background: #f5f5f5;">
+
+        <!-- 页面内容（可滚动） -->
+        <div class="pb-20 overflow-y-auto" style="height: 100vh;">
+
+        <!-- 顶部导航 -->
+        <div class="bg-white px-4 py-3 flex items-center justify-between sticky top-0 z-50 border-b border-gray-100">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-arrow-left text-gray-600"></i>
+                <span class="text-base font-medium text-gray-800">待回复评价</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="text-danger text-xs bg-danger/10 px-2 py-1 rounded-full">3 待处理</span>
+            </div>
+        </div>
+
+        <!-- 待回复列表 -->
+        <div class="px-3 mt-3 space-y-3 pb-6">
+
+            <!-- 待回复卡片1 - 紧急 -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden border-l-4 border-danger">
+                <div class="px-4 py-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-brand/10 rounded-lg flex items-center justify-center mr-2">
+                                <i class="fas fa-store text-brand text-xs"></i>
+                            </div>
+                            <div>
+                                <div class="text-gray-800 text-sm font-medium">中心店</div>
+                                <div class="text-gray-400 text-xs">W001250831000025</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="flex items-center">
+                                <i class="fas fa-clock text-danger mr-1 text-xs"></i>
+                                <span class="text-danger text-xs font-medium">剩余2小时</span>
+                            </div>
+                            <div class="text-2xl font-bold text-brand mt-1">85</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mb-2">
+                        <span class="px-2 py-0.5 bg-danger/10 border border-danger text-danger rounded text-xs">漏发商品</span>
+                    </div>
+                    <div class="text-gray-500 text-xs mb-3">漏发了2件商品（王老吉×1、怡宝×1）</div>
+                    <button class="w-full py-2.5 bg-brand text-white rounded-lg text-sm font-medium">
+                        立即处理
+                    </button>
+                </div>
+            </div>
+
+            <!-- 待回复卡片2 -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden border-l-4 border-warning">
+                <div class="px-4 py-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-brand/10 rounded-lg flex items-center justify-center mr-2">
+                                <i class="fas fa-store text-brand text-xs"></i>
+                            </div>
+                            <div>
+                                <div class="text-gray-800 text-sm font-medium">中心店</div>
+                                <div class="text-gray-400 text-xs">W001250831000024</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="flex items-center">
+                                <i class="fas fa-clock text-warning mr-1 text-xs"></i>
+                                <span class="text-warning text-xs font-medium">剩余5小时</span>
+                            </div>
+                            <div class="text-2xl font-bold text-brand mt-1">72</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mb-2">
+                        <span class="px-2 py-0.5 bg-warning/10 border border-warning text-warning rounded text-xs">冷链异常</span>
+                        <span class="px-2 py-0.5 bg-warning/10 border border-warning text-warning rounded text-xs">包装破损</span>
+                    </div>
+                    <div class="text-gray-500 text-xs mb-3">冷藏温度8℃，超出标准</div>
+                    <button class="w-full py-2.5 bg-brand text-white rounded-lg text-sm font-medium">
+                        立即处理
+                    </button>
+                </div>
+            </div>
+
+            <!-- 待回复卡片3 -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden border-l-4 border-gray-300">
+                <div class="px-4 py-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-brand/10 rounded-lg flex items-center justify-center mr-2">
+                                <i class="fas fa-store text-brand text-xs"></i>
+                            </div>
+                            <div>
+                                <div class="text-gray-800 text-sm font-medium">中心店</div>
+                                <div class="text-gray-400 text-xs">W001250831000023</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="flex items-center">
+                                <i class="fas fa-clock text-gray-400 mr-1 text-xs"></i>
+                                <span class="text-gray-500 text-xs">剩余7小时</span>
+                            </div>
+                            <div class="text-2xl font-bold text-brand mt-1">65</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mb-2">
+                        <span class="px-2 py-0.5 bg-warning/10 border border-warning text-warning rounded text-xs">漏发商品</span>
+                        <span class="px-2 py-0.5 bg-warning/10 border border-warning text-warning rounded text-xs">态度恶劣</span>
+                    </div>
+                    <div class="text-gray-500 text-xs mb-3">漏发1件，司机服务态度差</div>
+                    <button class="w-full py-2.5 bg-brand text-white rounded-lg text-sm font-medium">
+                        立即处理
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 底部导航栏 -->
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[375px] bg-white border-t border-gray-200 px-2 py-2 z-50">
+            <div class="flex justify-around items-center">
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-xs mt-1">首页</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-brand">
+                    <i class="fas fa-clipboard-list text-lg"></i>
+                    <span class="text-xs mt-1">待回复</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-chart-bar text-lg"></i>
+                    <span class="text-xs mt-1">数据看板</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-user text-lg"></i>
+                    <span class="text-xs mt-1">我的</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

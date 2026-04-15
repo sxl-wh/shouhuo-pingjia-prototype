@@ -1,0 +1,191 @@
+  <!DOCTYPE html>
+  <html lang="zh-CN">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>回复评价 - 物流评价平台</title>
+      <script src="https://cdn.tailwindcss.com"></script>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+      <script>
+          tailwind.config = {
+              theme: {
+                  extend: {
+                      colors: {
+                          brand: '#C6211A',
+                          brandLight: '#FF6D3A',
+                          success: '#0D904F',
+                          warning: '#FF9900',
+                          danger: '#D93025'
+                      }
+                  }
+              }
+          }
+      </script>
+      <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
+      </style>
+  </head>
+  <body class="bg-gray-100">
+
+      <div class="mx-auto" style="width: 375px; min-height: 100vh; background: #f5f5f5;">
+
+          <!-- 顶部导航 -->
+          <div class="bg-white px-4 py-3 flex items-center justify-between sticky top-0 z-50 border-b border-gray-100">
+              <div class="flex items-center space-x-2">
+                  <i class="fas fa-arrow-left text-gray-600"></i>
+                  <span class="text-base font-medium text-gray-800">评价详情</span>
+              </div>
+              <!-- 倒计时提醒 - 更醒目 -->
+              <div class="flex items-center bg-danger/10 px-3 py-1.5 rounded-full">
+                  <i class="fas fa-clock text-danger mr-1.5 text-sm"></i>
+                  <span class="text-danger font-bold text-sm">6:23</span>
+              </div>
+          </div>
+
+          <!-- SLA提醒条 -->
+          <div class="bg-danger mx-3 mt-3 rounded-xl p-3 flex items-center">
+              <i class="fas fa-exclamation-circle text-white mr-2"></i>
+              <span class="text-white text-xs">超时未回复将自动通知物流负责人，请尽快处理</span>
+          </div>
+
+          <!-- 门店评价卡片 -->
+          <div class="bg-white mx-3 mt-3 rounded-xl shadow-sm overflow-hidden">
+              <!-- 门店信息 -->
+              <div class="px-4 py-3 flex items-center border-b border-gray-50">
+                  <div class="w-10 h-10 bg-brand/10 rounded-lg flex items-center justify-center mr-3">
+                      <i class="fas fa-store text-brand"></i>
+                  </div>
+                  <div class="flex-1">
+                      <div class="text-gray-800 text-sm font-medium">第85号门店</div>
+                      <div class="text-gray-400 text-xs">收货人：张三 · 2026-04-01 14:05</div>
+                  </div>
+                  <div class="text-right">
+                      <div class="text-2xl font-bold text-brand">85</div>
+                      <div class="text-gray-400 text-xs">总分</div>
+                  </div>
+              </div>
+
+              <!-- 评分明细 -->
+              <div class="px-4 py-3 bg-gray-50">
+                  <div class="grid grid-cols-2 gap-2 text-sm">
+                      <div class="flex justify-between">
+                          <span class="text-gray-500">配送时效</span>
+                          <span class="text-gray-800">12/15</span>
+                      </div>
+                      <div class="flex justify-between">
+                          <span class="text-gray-500">商品完好度</span>
+                          <span class="text-gray-800">35/40</span>
+                      </div>
+                      <div class="flex justify-between">
+                          <span class="text-gray-500">配送准确性</span>
+                          <span class="text-warning">21/30</span>
+                      </div>
+                      <div class="flex justify-between">
+                          <span class="text-gray-500">服务规范性</span>
+                          <span class="text-success">15/15</span>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- 问题标签 -->
+              <div class="px-4 py-3 flex flex-wrap gap-2 border-t border-gray-50">
+                  <span class="px-3 py-1 bg-danger/10 border border-danger text-danger rounded-full text-xs">
+                      漏发商品
+                  </span>
+                  <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs">
+                      冷链异常
+                  </span>
+              </div>
+
+              <!-- 门店备注 -->
+              <div class="px-4 py-3">
+                  <div class="text-gray-600 text-sm bg-gray-50 p-3 rounded-xl">
+                      漏发了2件商品（王老吉×1、怡宝×1），冷藏商品温度偏高，请尽快安排补发。
+                  </div>
+              </div>
+
+              <!-- 门店上传照片 -->
+              <div class="px-4 py-3 border-t border-gray-50">
+                  <div class="text-gray-500 text-xs mb-2">门店上传凭证</div>
+                  <div class="flex flex-wrap gap-2">
+                      <div class="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
+                          <i class="fas fa-image text-gray-300"></i>
+                      </div>
+                      <div class="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
+                          <i class="fas fa-image text-gray-300"></i>
+                      </div>
+                  </div>
+              </div>
+          </div>
+
+          <!-- 回复表单卡片 -->
+          <div class="bg-white mx-3 mt-3 rounded-xl shadow-sm p-4">
+              <div class="text-gray-800 font-medium mb-4">填写回复</div>
+
+              <!-- 处理状态 -->
+              <div class="mb-4">
+                  <div class="text-gray-500 text-xs mb-2">处理结果 <span class="text-danger">*</span></div>
+                  <div class="flex bg-gray-100 rounded-lg p-1">
+                      <button id="btn-done" class="flex-1 py-2.5 rounded-md text-sm font-medium bg-success text-white"
+  onclick="switchStatus('done')">
+                          已处理
+                      </button>
+                      <button id="btn-reject" class="flex-1 py-2.5 rounded-md text-sm font-medium text-gray-500"
+  onclick="switchStatus('reject')">
+                          已驳回
+                      </button>
+                  </div>
+              </div>
+
+              <!-- 原因说明 -->
+              <div class="mb-4">
+                  <div class="text-gray-500 text-xs mb-2">原因说明 <span class="text-danger">*</span></div>
+                  <textarea class="w-full px-3 py-2 bg-gray-50 rounded-xl text-sm resize-none border border-gray-200
+  focus:border-brand focus:outline-none" rows="3" placeholder="请详细说明处理情况或驳回原因..."></textarea>
+              </div>
+
+              <!-- 改进措施 -->
+              <div class="mb-4">
+                  <div class="text-gray-500 text-xs mb-2">改进措施</div>
+                  <textarea class="w-full px-3 py-2 bg-gray-50 rounded-xl text-sm resize-none border border-gray-200
+  focus:border-brand focus:outline-none" rows="2" placeholder="针对本次问题的改进方案（选填）..."></textarea>
+              </div>
+
+              <!-- 上传凭证 -->
+              <div class="mb-4">
+                  <div class="text-gray-500 text-xs mb-2">上传凭证</div>
+                  <div class="flex flex-wrap gap-3">
+                      <div class="w-20 h-20 bg-brand/5 rounded-xl flex flex-col items-center justify-center border-2
+  border-dashed border-brand/30 cursor-pointer">
+                          <i class="fas fa-plus text-brand/50 mb-1"></i>
+                          <span class="text-brand/50 text-xs">添加</span>
+                      </div>
+                  </div>
+              </div>
+          </div>
+
+          <!-- 底部提交按钮 -->
+          <div class="mx-3 mt-6 mb-6">
+              <button class="w-full py-3.5 bg-brand text-white rounded-xl text-base font-medium shadow-lg">
+                  提交回复
+              </button>
+          </div>
+
+      </div>
+
+      <script>
+          function switchStatus(status) {
+              const btnDone = document.getElementById('btn-done');
+              const btnReject = document.getElementById('btn-reject');
+              if (status === 'done') {
+                  btnDone.className = 'flex-1 py-2.5 rounded-md text-sm font-medium bg-success text-white';
+                  btnReject.className = 'flex-1 py-2.5 rounded-md text-sm font-medium text-gray-500';
+              } else {
+                  btnReject.className = 'flex-1 py-2.5 rounded-md text-sm font-medium bg-danger text-white';
+                  btnDone.className = 'flex-1 py-2.5 rounded-md text-sm font-medium text-gray-500';
+              }
+          }
+      </script>
+
+  </body>
+  </html>

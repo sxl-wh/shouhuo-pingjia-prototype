@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>门店工作台 - 物流评价平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#C6211A',
+                        brandLight: '#FF6D3A',
+                        success: '#0D904F',
+                        warning: '#FF9900',
+                        danger: '#D93025'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="mx-auto relative" style="width: 375px; min-height: 100vh; background: #f5f5f5;">
+
+        <!-- 页面内容（可滚动） -->
+        <div class="pb-20 overflow-y-auto" style="height: 100vh;">
+
+        <!-- 顶部导航 -->
+        <div class="bg-white px-4 py-3 sticky top-0 z-50 border-b border-gray-100">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-brand/10 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-store text-brand text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="text-gray-800 text-sm font-medium">中心店</div>
+                        <div class="text-gray-400 text-xs">W001250831</div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-bell text-gray-500"></i>
+                    <div class="w-8 h-8 bg-brand rounded-full flex items-center justify-center">
+                        <span class="text-white text-xs font-medium">张</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 欢迎信息 -->
+        <div class="bg-gradient-to-r from-brand to-brandLight px-4 py-5">
+            <div class="text-white">
+                <div class="text-lg font-medium">上午好，张店长</div>
+                <div class="text-white/80 text-xs mt-1">今日有 <span class="font-bold">2</span> 辆车待收，<span class="font-bold">1</span> 条评价待回复</div>
+            </div>
+        </div>
+
+        <!-- 快捷待办 -->
+        <div class="px-4 py-3">
+            <div class="bg-white rounded-xl shadow-sm p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-gray-800 font-medium text-sm">今日待办</span>
+                    <span class="text-brand text-xs">查看全部</span>
+                </div>
+                <div class="flex space-x-3">
+                    <div class="flex-1 bg-danger/10 rounded-lg p-3 text-center">
+                        <div class="text-danger text-xl font-bold">1</div>
+                        <div class="text-gray-500 text-xs mt-1">待收车</div>
+                    </div>
+                    <div class="flex-1 bg-warning/10 rounded-lg p-3 text-center">
+                        <div class="text-warning text-xl font-bold">1</div>
+                        <div class="text-gray-500 text-xs mt-1">待回复</div>
+                    </div>
+                    <div class="flex-1 bg-success/10 rounded-lg p-3 text-center">
+                        <div class="text-success text-xl font-bold">5</div>
+                        <div class="text-gray-500 text-xs mt-1">已完成</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主功能入口 -->
+        <div class="px-4 pb-6">
+            <div class="text-gray-500 text-xs mb-2 px-1">快捷操作</div>
+            <div class="grid grid-cols-3 gap-3">
+
+                <!-- 收车检查入口 -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 p-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center mx-auto">
+                            <i class="fas fa-snowflake text-white text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="p-2 text-center">
+                        <div class="text-gray-800 font-medium text-xs">收车检查</div>
+                        <div class="text-gray-400 text-xs mt-0.5">冷链·车辆</div>
+                        <div class="mt-1">
+                            <span class="px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded text-xs">1车待检</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 收货评价入口 -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-gradient-to-br from-brand to-brandLight p-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center mx-auto">
+                            <i class="fas fa-star text-white text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="p-2 text-center">
+                        <div class="text-gray-800 font-medium text-xs">收货评价</div>
+                        <div class="text-gray-400 text-xs mt-0.5">物流评分</div>
+                        <div class="mt-1">
+                            <span class="px-1.5 py-0.5 bg-brand/10 text-brand rounded text-xs">待评价1单</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 追加评价入口 -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-gradient-to-br from-warning to-orange-500 p-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center mx-auto">
+                            <i class="fas fa-plus-circle text-white text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="p-2 text-center">
+                        <div class="text-gray-800 font-medium text-xs">追加评价</div>
+                        <div class="text-gray-400 text-xs mt-0.5">发现问题</div>
+                        <div class="mt-1">
+                            <span class="px-1.5 py-0.5 bg-warning/10 text-warning rounded text-xs">24h内有效</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 历史记录入口 -->
+        <div class="px-4 pb-6">
+            <div class="text-gray-500 text-xs mb-2 px-1">更多功能</div>
+            <div class="bg-white rounded-xl shadow-sm divide-y divide-gray-50">
+
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-success/10 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-list-alt text-success text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="text-gray-800 text-sm">评价记录</div>
+                            <div class="text-gray-400 text-xs">查看历史评价与回复</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-gray-400 text-xs mr-1">共12条</span>
+                        <i class="fas fa-chevron-right text-gray-300 text-xs"></i>
+                    </div>
+                </div>
+
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-warning/10 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-chart-bar text-warning text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="text-gray-800 text-sm">数据看板</div>
+                            <div class="text-gray-400 text-xs">门店评价数据分析</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-gray-400 text-xs mr-1">本周评分4.2</span>
+                        <i class="fas fa-chevron-right text-gray-300 text-xs"></i>
+                    </div>
+                </div>
+
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-question-circle text-blue-500 text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="text-gray-800 text-sm">帮助与反馈</div>
+                            <div class="text-gray-400 text-xs">常见问题 · 联系客服</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-300 text-xs"></i>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 底部提示 -->
+        <div class="px-4 py-6 text-center">
+            <div class="text-gray-400 text-xs">如有紧急问题，请联系物流调度</div>
+            <div class="text-brand text-xs mt-1">400-888-8888</div>
+        </div>
+
+        </div><!-- 结束页面内容滚动区域 -->
+
+        <!-- 底部导航栏 -->
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[375px] bg-white border-t border-gray-200 px-2 py-2 z-50">
+            <div class="flex justify-around items-center">
+                <div class="flex flex-col items-center py-1 px-4 text-brand">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-xs mt-1">首页</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-clipboard-list text-lg"></i>
+                    <span class="text-xs mt-1">评价记录</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-chart-bar text-lg"></i>
+                    <span class="text-xs mt-1">数据看板</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-user text-lg"></i>
+                    <span class="text-xs mt-1">我的</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

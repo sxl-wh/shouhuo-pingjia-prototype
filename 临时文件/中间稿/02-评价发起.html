@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评价物流服务 - 物流评价平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#C6211A',
+                        brandLight: '#FF6D3A',
+                        success: '#0D904F',
+                        warning: '#FF9900',
+                        danger: '#D93025'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="mx-auto relative" style="width: 375px; min-height: 100vh; background: #f5f5f5;">
+
+        <!-- 页面内容（可滚动） -->
+        <div class="pb-20 overflow-y-auto" style="height: 100vh;">
+
+        <!-- 顶部导航 -->
+        <div class="bg-white px-4 py-3 flex items-center justify-between sticky top-0 z-50 border-b border-gray-100">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-arrow-left text-gray-600"></i>
+                <span class="text-base font-medium text-gray-800">评价物流服务</span>
+            </div>
+        </div>
+
+        <!-- 装载号信息卡片 -->
+        <div class="bg-white mx-3 mt-3 rounded-xl shadow-sm overflow-hidden">
+            <div class="px-4 py-3 flex items-center border-b border-gray-50">
+                <div class="w-10 h-10 bg-brand/10 rounded-lg flex items-center justify-center mr-3">
+                    <i class="fas fa-truck text-brand"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-gray-800 text-sm font-medium">威海仓</div>
+                    <div class="text-gray-400 text-xs">装载号：W001250831000025</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-success text-xs"><i class="fas fa-check-circle mr-1"></i>温度已检测</div>
+                </div>
+            </div>
+            <!-- 收车人温度信息 -->
+            <div class="px-4 py-2 bg-gray-50 flex items-center justify-between text-xs">
+                <span class="text-gray-500">收车人测温</span>
+                <span id="check-temp" class="text-gray-800">-18.5℃（冷冻）<span class="text-success">达标</span></span>
+            </div>
+        </div>
+
+        <!-- 综合评分展示 -->
+        <div class="bg-white mx-3 mt-3 rounded-xl shadow-sm p-4">
+            <div class="flex items-center justify-between">
+                <span class="text-gray-800 font-medium">服务评分</span>
+                <div class="flex items-center">
+                    <span id="total-score" class="text-3xl font-bold text-brand">100</span>
+                    <span class="text-gray-400 text-sm ml-1">/100</span>
+                </div>
+            </div>
+            <!-- 评分明细条 -->
+            <div class="mt-3 flex items-center space-x-2 text-xs">
+                <span class="text-gray-500">配送时效</span>
+                <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div id="bar-1" class="h-full bg-success rounded-full transition-all" style="width: 100%"></div>
+                </div>
+                <span id="score-1" class="text-gray-800 w-8 text-right">15</span>
+            </div>
+            <div class="mt-2 flex items-center space-x-2 text-xs">
+                <span class="text-gray-500">商品完好</span>
+                <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div id="bar-2" class="h-full bg-success rounded-full transition-all" style="width: 100%"></div>
+                </div>
+                <span id="score-2" class="text-gray-800 w-8 text-right">40</span>
+            </div>
+            <div class="mt-2 flex items-center space-x-2 text-xs">
+                <span class="text-gray-500">配送准确</span>
+                <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div id="bar-3" class="h-full bg-warning rounded-full transition-all" style="width: 70%"></div>
+                </div>
+                <span id="score-3" class="text-warning w-8 text-right">21</span>
+            </div>
+            <div class="mt-2 flex items-center space-x-2 text-xs">
+                <span class="text-gray-500">服务规范</span>
+                <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div id="bar-4" class="h-full bg-success rounded-full transition-all" style="width: 100%"></div>
+                </div>
+                <span id="score-4" class="text-gray-800 w-8 text-right">15</span>
+            </div>
+        </div>
+
+        <!-- 评分表单卡片 -->
+        <div class="bg-white mx-3 mt-3 rounded-xl shadow-sm p-4">
+
+            <!-- 1. 配送时效 -->
+            <div class="mb-5">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-gray-800 font-medium">配送时效 <span class="text-brand">15分</span></span>
+                    <span id="score1-detail" class="text-success text-xs">准时 → +15分</span>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-3">
+                    <div class="text-gray-500 text-xs mb-2">延迟到货时间</div>
+                    <div class="flex items-center space-x-2">
+                        <input type="number" id="delay-minutes" value="0" min="0" class="w-24 px-3 py-2 bg-white rounded-lg text-sm text-center border border-gray-200 focus:border-brand focus:outline-none" oninput="calculateScore()">
+                        <span class="text-gray-400 text-sm">分钟</span>
+                        <span class="text-gray-400 text-sm ml-2">（0=准时，>0=迟到）</span>
+                    </div>
+                    <div class="mt-1 text-xs text-gray-400">规则：±30分钟内满分，每延迟1小时扣2分，超4小时不得分</div>
+                </div>
+            </div>
+
+            <!-- 2. 商品完好度 -->
+            <div class="mb-5">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-gray-800 font-medium">商品完好度 <span class="text-brand">40分</span></span>
+                    <span id="score2-detail" class="text-success text-xs">全部达标 → +40分</span>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-3 space-y-3">
+                    <!-- 破损率 -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">商品破损</span>
+                        <div class="flex items-center space-x-2">
+                            <input type="number" id="damage-count" value="0" min="0" class="w-16 px-2 py-1 bg-white rounded text-sm text-center border border-gray-200 focus:border-brand focus:outline-none" oninput="calculateScore()">
+                            <span class="text-gray-400 text-xs">件</span>
+                            <span id="damage-result" class="text-success text-xs w-24 text-right">0件 → +10分</span>
+                        </div>
+                    </div>
+                    <!-- 温控（自动） -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">冷链温度</span>
+                        <div class="flex items-center space-x-2">
+                            <span id="temp-result" class="px-3 py-1 bg-success text-white rounded text-xs">达标 +10分</span>
+                        </div>
+                    </div>
+                    <!-- 包装 -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">包装问题</span>
+                        <div class="flex items-center space-x-2">
+                            <input type="number" id="package-issue" value="0" min="0" class="w-16 px-2 py-1 bg-white rounded text-sm text-center border border-gray-200 focus:border-brand focus:outline-none" oninput="calculateScore()">
+                            <span class="text-gray-400 text-xs">处</span>
+                            <span id="package-result" class="text-success text-xs w-24 text-right">0处 → +5分</span>
+                        </div>
+                    </div>
+                    <!-- 质量 -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">质量问题</span>
+                        <div class="flex items-center space-x-2">
+                            <input type="number" id="quality-issue" value="0" min="0" class="w-16 px-2 py-1 bg-white rounded text-sm text-center border border-gray-200 focus:border-brand focus:outline-none" oninput="calculateScore()">
+                            <span class="text-gray-400 text-xs">次</span>
+                            <span id="quality-result" class="text-success text-xs w-24 text-right">0次 → +15分</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 配送准确性 -->
+            <div class="mb-5">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-gray-800 font-medium">配送准确性 <span class="text-brand">30分</span></span>
+                    <span id="score3-detail" class="text-warning text-xs">漏发2件 → +9分</span>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-3 space-y-3">
+                    <!-- 错发 -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">错发商品</span>
+                        <div class="flex items-center space-x-2">
+                            <input type="number" id="wrong-count" value="0" min="0" class="w-16 px-2 py-1 bg-white rounded text-sm text-center border border-gray-200 focus:border-brand focus:outline-none" oninput="calculateScore()">
+                            <span class="text-gray-400 text-xs">件</span>
+                            <span id="wrong-result" class="text-success text-xs w-24 text-right">0件 → +15分</span>
+                        </div>
+                    </div>
+                    <!-- 漏发 -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">漏发商品</span>
+                        <div class="flex items-center space-x-2">
+                            <input type="number" id="missing-count" value="2" min="0" class="w-16 px-2 py-1 bg-white rounded text-sm text-center border border-gray-200 focus:border-brand focus:outline-none" oninput="calculateScore()">
+                            <span class="text-gray-400 text-xs">件</span>
+                            <span id="missing-result" class="text-warning text-xs w-24 text-right">2件 → -6分</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. 服务规范性 -->
+            <div class="mb-5">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-gray-800 font-medium">服务规范性 <span class="text-brand">15分</span></span>
+                    <span id="score4-detail" class="text-gray-400 text-xs">满分</span>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-3 space-y-3">
+                    <!-- 交接配合度 -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">交接配合度</span>
+                        <div class="flex items-center space-x-2">
+                            <input type="number" id="handover-score" value="4" min="0" max="4" class="w-12 px-2 py-1 bg-white rounded text-sm text-center border border-gray-200 focus:border-brand focus:outline-none" oninput="calculateScore()">
+                            <span class="text-gray-400 text-xs">/4分</span>
+                            <span id="handover-result" class="text-success text-xs w-16 text-right">+4分</span>
+                        </div>
+                    </div>
+                    <!-- 问题响应速度 -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">问题响应速度</span>
+                        <div class="flex items-center space-x-2">
+                            <input type="number" id="response-score" value="4" min="0" max="4" class="w-12 px-2 py-1 bg-white rounded text-sm text-center border border-gray-200 focus:border-brand focus:outline-none" oninput="calculateScore()">
+                            <span class="text-gray-400 text-xs">/4分</span>
+                            <span id="response-result" class="text-success text-xs w-16 text-right">+4分</span>
+                        </div>
+                    </div>
+                    <!-- 问题解决率 -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">问题解决率</span>
+                        <div class="flex items-center space-x-2">
+                            <input type="number" id="solve-score" value="4" min="0" max="4" class="w-12 px-2 py-1 bg-white rounded text-sm text-center border border-gray-200 focus:border-brand focus:outline-none" oninput="calculateScore()">
+                            <span class="text-gray-400 text-xs">/4分</span>
+                            <span id="solve-result" class="text-success text-xs w-16 text-right">+4分</span>
+                        </div>
+                    </div>
+                    <!-- 投诉处理满意度 -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500 text-xs">投诉处理满意度</span>
+                        <div class="flex items-center space-x-2">
+                            <input type="number" id="complaint-score" value="3" min="0" max="3" class="w-12 px-2 py-1 bg-white rounded text-sm text-center border border-gray-200 focus:border-brand focus:outline-none" oninput="calculateScore()">
+                            <span class="text-gray-400 text-xs">/3分</span>
+                            <span id="complaint-result" class="text-success text-xs w-16 text-right">+3分</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 问题标签卡片 -->
+        <div class="bg-white mx-3 mt-3 rounded-xl shadow-sm p-4">
+            <div class="flex items-center mb-3">
+                <span class="text-gray-800 font-medium">问题标签</span>
+                <span class="ml-2 text-xs text-gray-400">（根据评分自动打标）</span>
+            </div>
+
+            <!-- 标签云 -->
+            <div id="tag-cloud" class="flex flex-wrap gap-2 mb-4">
+                <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400">严重迟到</span>
+                <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400">轻微迟到</span>
+                <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400">提前送货</span>
+                <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400">包装破损</span>
+                <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400">商品破损</span>
+                <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400">冷链异常</span>
+                <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400">漏发商品</span>
+                <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400">错发商品</span>
+                <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400">态度恶劣</span>
+                <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400">不配合验货</span>
+                <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400">单据不交接</span>
+                <span class="px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400">交接配合差</span>
+            </div>
+
+            <!-- 已选标签 -->
+            <div class="border-t border-gray-100 pt-3">
+                <div class="text-gray-500 text-xs mb-2">已选标签</div>
+                <div id="selected-tags" class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1.5 bg-danger/10 border border-danger text-danger rounded-full text-xs flex items-center">
+                        漏发商品 <i class="fas fa-times ml-1.5"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 上传照片卡片 -->
+        <div class="bg-white mx-3 mt-3 rounded-xl shadow-sm p-4">
+            <div class="flex items-center justify-between mb-3">
+                <div class="text-gray-800 font-medium">上传凭证</div>
+                <span class="text-xs text-gray-400">最多9张</span>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <div class="w-20 h-20 bg-gray-100 rounded-xl flex items-center justify-center border border-gray-200 relative">
+                    <i class="fas fa-image text-gray-300 text-xl"></i>
+                    <button class="absolute -top-2 -right-2 w-5 h-5 bg-danger text-white rounded-full flex items-center justify-center">
+                        <i class="fas fa-times text-xs"></i>
+                    </button>
+                </div>
+                <div class="w-20 h-20 bg-gray-100 rounded-xl flex items-center justify-center border border-gray-200 relative">
+                    <i class="fas fa-image text-gray-300 text-xl"></i>
+                    <button class="absolute -top-2 -right-2 w-5 h-5 bg-danger text-white rounded-full flex items-center justify-center">
+                        <i class="fas fa-times text-xs"></i>
+                    </button>
+                </div>
+                <div class="w-20 h-20 bg-brand/5 rounded-xl flex flex-col items-center justify-center border-2 border-dashed border-brand/30 cursor-pointer">
+                    <i class="fas fa-plus text-brand/50 mb-1"></i>
+                    <span class="text-brand/50 text-xs">添加</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 备注卡片 -->
+        <div class="bg-white mx-3 mt-3 rounded-xl shadow-sm p-4">
+            <div class="text-gray-800 font-medium mb-3">备注说明</div>
+            <textarea class="w-full px-3 py-2 bg-gray-50 rounded-xl text-sm resize-none border border-gray-200 focus:border-brand focus:outline-none" rows="3" placeholder="补充说明问题详情，帮助物流改进..."></textarea>
+        </div>
+
+        <!-- 底部提交按钮 -->
+        <div class="mx-3 mt-6 mb-6">
+            <button class="w-full py-3.5 bg-brand text-white rounded-xl text-base font-medium shadow-lg">
+                提交评价（91分）
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // 标签元素映射
+        const tagElements = {
+            '严重迟到': null, '轻微迟到': null, '提前送货': null,
+            '包装破损': null, '商品破损': null, '冷链异常': null,
+            '漏发商品': null, '错发商品': null, '态度恶劣': null,
+            '不配合验货': null, '单据不交接': null, '交接配合差': null
+        };
+
+        // 初始化标签引用
+        document.querySelectorAll('#tag-cloud span').forEach(el => {
+            tagElements[el.textContent.trim()] = el;
+        });
+
+        // 计算评分
+        function calculateScore() {
+            // 1. 配送时效（15分）
+            const delayMinutes = parseInt(document.getElementById('delay-minutes').value) || 0;
+            let score1 = 15;
+            if (delayMinutes > 240) {
+                score1 = 0;
+            } else if (delayMinutes > 30) {
+                score1 = Math.max(0, 15 - Math.floor((delayMinutes - 30) / 60 + 1) * 2);
+            }
+            document.getElementById('score-1').textContent = score1;
+            document.getElementById('bar-1').style.width = (score1 / 15 * 100) + '%';
+            document.getElementById('bar-1').className = 'h-full rounded-full transition-all ' + (score1 === 15 ? 'bg-success' : score1 >= 10 ? 'bg-warning' : 'bg-danger');
+            document.getElementById('score1-detail').textContent = delayMinutes === 0 ? '准时 → +15分' : (delayMinutes > 240 ? '超时 → +0分' : '迟到' + delayMinutes + '分钟 → +' + score1 + '分');
+            document.getElementById('score1-detail').className = (score1 === 15 ? 'text-success' : score1 >= 10 ? 'text-warning' : 'text-danger') + ' text-xs';
+
+            // 2. 商品完好度（40分）
+            const damageCount = parseInt(document.getElementById('damage-count').value) || 0;
+            const packageIssue = parseInt(document.getElementById('package-issue').value) || 0;
+            const qualityIssue = parseInt(document.getElementById('quality-issue').value) || 0;
+            const tempNormal = true;
+
+            let score2_1 = damageCount > 0 ? 0 : 10;
+            let score2_2 = tempNormal ? 10 : 0;
+            let score2_3 = Math.max(0, 5 - packageIssue);
+            let score2_4 = Math.max(0, 15 - qualityIssue * 5);
+
+            const score2 = score2_1 + score2_2 + score2_3 + score2_4;
+
+            document.getElementById('score-2').textContent = score2;
+            document.getElementById('bar-2').style.width = (score2 / 40 * 100) + '%';
+            document.getElementById('bar-2').className = 'h-full rounded-full transition-all ' + (score2 === 40 ? 'bg-success' : score2 >= 30 ? 'bg-warning' : 'bg-danger');
+
+            document.getElementById('damage-result').textContent = damageCount + '件 → +' + score2_1 + '分';
+            document.getElementById('damage-result').className = (score2_1 === 10 ? 'text-success' : 'text-danger') + ' text-xs w-24 text-right';
+            document.getElementById('temp-result').textContent = tempNormal ? '达标 +10分' : '异常 +0分';
+            document.getElementById('temp-result').className = tempNormal ? 'px-3 py-1 bg-success text-white rounded text-xs' : 'px-3 py-1 bg-danger text-white rounded text-xs';
+            document.getElementById('package-result').textContent = packageIssue + '处 → +' + score2_3 + '分';
+            document.getElementById('package-result').className = (score2_3 === 5 ? 'text-success' : 'text-danger') + ' text-xs w-24 text-right';
+            document.getElementById('quality-result').textContent = qualityIssue + '次 → +' + score2_4 + '分';
+            document.getElementById('quality-result').className = (score2_4 === 15 ? 'text-success' : 'text-danger') + ' text-xs w-24 text-right';
+
+            // 3. 配送准确性（30分）
+            const wrongCount = parseInt(document.getElementById('wrong-count').value) || 0;
+            const missingCount = parseInt(document.getElementById('missing-count').value) || 0;
+
+            let score3_1 = Math.max(0, 15 - wrongCount * 2);
+            let score3_2 = Math.max(0, 15 - missingCount * 3);
+
+            const score3 = score3_1 + score3_2;
+
+            document.getElementById('score-3').textContent = score3;
+            document.getElementById('bar-3').style.width = (score3 / 30 * 100) + '%';
+            document.getElementById('bar-3').className = 'h-full rounded-full transition-all ' + (score3 === 30 ? 'bg-success' : score3 >= 20 ? 'bg-warning' : 'bg-danger');
+
+            document.getElementById('wrong-result').textContent = wrongCount + '件 → +' + score3_1 + '分';
+            document.getElementById('wrong-result').className = (score3_1 === 15 ? 'text-success' : 'text-danger') + ' text-xs w-24 text-right';
+            document.getElementById('missing-result').textContent = missingCount + '件 → +' + score3_2 + '分';
+            document.getElementById('missing-result').className = (score3_2 === 15 ? 'text-success' : 'text-danger') + ' text-xs w-24 text-right';
+
+            // 4. 服务规范性（15分）
+            const handoverScore = parseInt(document.getElementById('handover-score').value) || 0;
+            const responseScore = parseInt(document.getElementById('response-score').value) || 0;
+            const solveScore = parseInt(document.getElementById('solve-score').value) || 0;
+            const complaintScore = parseInt(document.getElementById('complaint-score').value) || 0;
+
+            const score4 = handoverScore + responseScore + solveScore + complaintScore;
+
+            document.getElementById('score-4').textContent = score4;
+            document.getElementById('bar-4').style.width = (score4 / 15 * 100) + '%';
+            document.getElementById('bar-4').className = 'h-full rounded-full transition-all ' + (score4 === 15 ? 'bg-success' : score4 >= 10 ? 'bg-warning' : 'bg-danger');
+
+            document.getElementById('handover-result').textContent = '+' + handoverScore + '分';
+            document.getElementById('handover-result').className = (handoverScore >= 3 ? 'text-success' : 'text-danger') + ' text-xs w-16 text-right';
+            document.getElementById('response-result').textContent = '+' + responseScore + '分';
+            document.getElementById('response-result').className = (responseScore >= 3 ? 'text-success' : 'text-danger') + ' text-xs w-16 text-right';
+            document.getElementById('solve-result').textContent = '+' + solveScore + '分';
+            document.getElementById('solve-result').className = (solveScore >= 3 ? 'text-success' : 'text-danger') + ' text-xs w-16 text-right';
+            document.getElementById('complaint-result').textContent = '+' + complaintScore + '分';
+            document.getElementById('complaint-result').className = (complaintScore >= 2 ? 'text-success' : 'text-danger') + ' text-xs w-16 text-right';
+
+            // 总分
+            const total = score1 + score2 + score3 + score4;
+            document.getElementById('total-score').textContent = total;
+            document.querySelector('.bg-brand').textContent = '提交评价（' + total + '分）';
+
+            // 自动打标
+            autoTag(delayMinutes, damageCount, packageIssue, qualityIssue, wrongCount, missingCount, tempNormal, responseScore, solveScore, complaintScore, handoverScore);
+        }
+
+        // 自动打标
+        function autoTag(delay, damage, pkg, quality, wrong, missing, tempOk, response, solve, complaint, handover) {
+            Object.keys(tagElements).forEach(key => {
+                if (tagElements[key]) {
+                    tagElements[key].className = 'px-3 py-1.5 bg-gray-100 rounded-full text-xs text-gray-400';
+                }
+            });
+
+            if (delay > 240) {
+                tagElements['严重迟到'].className = 'px-3 py-1.5 bg-danger text-white rounded-full text-xs';
+            } else if (delay > 60) {
+                tagElements['轻微迟到'].className = 'px-3 py-1.5 bg-warning text-white rounded-full text-xs';
+            }
+
+            if (damage > 0) tagElements['商品破损'].className = 'px-3 py-1.5 bg-danger text-white rounded-full text-xs';
+            if (pkg > 0) tagElements['包装破损'].className = 'px-3 py-1.5 bg-danger text-white rounded-full text-xs';
+            if (!tempOk) tagElements['冷链异常'].className = 'px-3 py-1.5 bg-danger text-white rounded-full text-xs';
+            if (quality > 0) tagElements['商品变质'].className = 'px-3 py-1.5 bg-danger text-white rounded-full text-xs';
+            if (wrong > 0) tagElements['错发商品'].className = 'px-3 py-1.5 bg-danger text-white rounded-full text-xs';
+            if (missing > 0) tagElements['漏发商品'].className = 'px-3 py-1.5 bg-danger text-white rounded-full text-xs';
+
+            if (response < 3) tagElements['态度恶劣'].className = 'px-3 py-1.5 bg-warning text-white rounded-full text-xs';
+            if (handover < 3) tagElements['交接配合差'].className = 'px-3 py-1.5 bg-warning text-white rounded-full text-xs';
+
+            updateSelectedTags();
+        }
+
+        // 更新已选标签
+        function updateSelectedTags() {
+            const selected = [];
+            Object.keys(tagElements).forEach(key => {
+                if (tagElements[key] && !tagElements[key].classList.contains('text-gray-400')) {
+                    selected.push(key);
+                }
+            });
+
+            const container = document.getElementById('selected-tags');
+            if (selected.length === 0) {
+                container.innerHTML = '<span class="text-gray-400 text-xs">暂无扣分项</span>';
+            } else {
+                container.innerHTML = selected.map(tag =>
+                    '<span class="px-3 py-1.5 bg-danger/10 border border-danger text-danger rounded-full text-xs flex items-center">' + tag + ' <i class="fas fa-times ml-1.5"></i></span>'
+                ).join('');
+            }
+        }
+
+        // 初始化
+        calculateScore();
+    </script>
+
+        </div><!-- 结束页面内容滚动区域 -->
+
+        <!-- 底部导航栏 -->
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[375px] bg-white border-t border-gray-200 px-2 py-2 z-50">
+            <div class="flex justify-around items-center">
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-xs mt-1">首页</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-clipboard-list text-lg"></i>
+                    <span class="text-xs mt-1">评价记录</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-chart-bar text-lg"></i>
+                    <span class="text-xs mt-1">数据看板</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-user text-lg"></i>
+                    <span class="text-xs mt-1">我的</span>
+                </div>
+            </div>
+        </div>
+
+</body>
+</html>

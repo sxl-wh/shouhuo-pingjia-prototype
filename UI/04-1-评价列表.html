@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评价记录 - 物流评价平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#C6211A',
+                        brandLight: '#FF6D3A',
+                        success: '#0D904F',
+                        warning: '#FF9900',
+                        danger: '#D93025'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="mx-auto relative" style="width: 375px; min-height: 100vh; background: #f5f5f5;">
+
+        <!-- 页面内容（可滚动） -->
+        <div class="pb-20 overflow-y-auto" style="height: 100vh;">
+
+        <!-- 顶部导航 -->
+        <div class="bg-white px-4 py-3 flex items-center justify-between sticky top-0 z-50 border-b border-gray-100">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-arrow-left text-gray-600"></i>
+                <span class="text-base font-medium text-gray-800">评价记录</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-search text-gray-500"></i>
+                <i class="fas fa-filter text-gray-500"></i>
+            </div>
+        </div>
+
+        <!-- 筛选标签 - 单行显示 -->
+        <div class="bg-white px-3 py-2">
+            <div class="flex space-x-1">
+                <span class="px-2 py-1 bg-brand text-white rounded-full text-xs whitespace-nowrap flex-1 text-center">全部</span>
+                <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs whitespace-nowrap flex-1 text-center">待评价</span>
+                <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs whitespace-nowrap flex-1 text-center">待回复</span>
+                <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs whitespace-nowrap flex-1 text-center">已处理</span>
+                <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs whitespace-nowrap flex-1 text-center">已驳回</span>
+                <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs whitespace-nowrap flex-1 text-center">仲裁中</span>
+            </div>
+        </div>
+
+        <!-- 评价列表 -->
+        <div class="px-3 mt-3 space-y-3 pb-6">
+
+            <!-- ========== 装载号卡片1 - 部分完成 ========== -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden" id="card-1">
+                <!-- 卡片头部 -->
+                <div class="px-4 py-3 border-b border-gray-50 cursor-pointer" onclick="toggleCard('card-1')">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center">
+                            <span class="text-warning text-xs px-2 py-0.5 bg-warning/10 rounded mr-2">待回复</span>
+                            <span class="text-gray-400 text-xs">2小时前</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-down text-gray-400 text-xs transition-transform" id="card-1-icon"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-brand/10 rounded-lg flex items-center justify-center mr-2">
+                                <i class="fas fa-truck text-brand text-xs"></i>
+                            </div>
+                            <div>
+                                <div class="text-gray-800 text-sm font-medium">威海仓 → 中心店</div>
+                                <div class="text-gray-400 text-xs">WZZB20250401001</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold text-brand">78</div>
+                            <div class="text-gray-400 text-xs">总分</div>
+                        </div>
+                    </div>
+                    <!-- 进度 -->
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center text-xs">
+                            <span class="text-gray-400">关联柜组</span>
+                            <span class="ml-2 px-2 py-0.5 bg-warning/10 text-warning rounded">2/3 已评</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 柜组展开详情 -->
+                <div id="card-1-content" class="hidden">
+                    <!-- 柜组列表 -->
+                    <div class="px-4 py-2 space-y-2 bg-gray-50">
+                        <!-- 冷冻组 - 已完成 -->
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+                            <div class="flex items-center cursor-pointer" onclick="location.href='04-回复详情.html'">
+                                <span class="w-5 h-5 rounded-full bg-success/20 flex items-center justify-center mr-2">
+                                    <i class="fas fa-check text-success text-xs"></i>
+                                </span>
+                                <span class="text-gray-700 text-sm">冷冻组</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-lg font-bold text-success mr-3">85</span>
+                                <span class="text-xs text-gray-400">2026-04-06 14:30</span>
+                                <button class="text-xs text-brand px-2 py-0.5 bg-brand/10 rounded ml-2" onclick="location.href='03-追加评价.html'">追加</button>
+                                <i class="fas fa-chevron-right text-gray-300 text-xs ml-1"></i>
+                            </div>
+                        </div>
+                        <!-- 休闲组 - 已完成 -->
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+                            <div class="flex items-center cursor-pointer" onclick="location.href='04-回复详情.html'">
+                                <span class="w-5 h-5 rounded-full bg-success/20 flex items-center justify-center mr-2">
+                                    <i class="fas fa-check text-success text-xs"></i>
+                                </span>
+                                <span class="text-gray-700 text-sm">休闲组</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-lg font-bold text-success mr-3">72</span>
+                                <span class="text-xs text-gray-400">2026-04-06 15:20</span>
+                                <button class="text-xs text-brand px-2 py-0.5 bg-brand/10 rounded ml-2" onclick="location.href='03-追加评价.html'">追加</button>
+                                <i class="fas fa-chevron-right text-gray-300 text-xs ml-1"></i>
+                            </div>
+                        </div>
+                        <!-- 调味组 - 待评价 -->
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+                            <div class="flex items-center">
+                                <span class="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center mr-2">
+                                    <i class="fas fa-clock text-gray-400 text-xs"></i>
+                                </span>
+                                <span class="text-gray-500 text-sm">调味组</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-gray-400 text-xs mr-2">待评价</span>
+                                <button class="text-xs text-white px-2 py-0.5 bg-brand rounded" onclick="event.stopPropagation(); location.href='03-追加评价.html'">去评价</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 问题汇总 -->
+                    <div class="px-4 py-2 border-t border-gray-100">
+                        <div class="flex flex-wrap gap-1 mb-1">
+                            <span class="px-2 py-0.5 bg-danger/10 border border-danger text-danger rounded text-xs">商品破损 -2件</span>
+                            <span class="px-2 py-0.5 bg-warning/10 border border-warning text-warning rounded text-xs">配送延迟 15分钟</span>
+                        </div>
+                        <div class="text-gray-500 text-xs">漏发了2件商品，冷冻组破损1件</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== 装载号卡片2 - 全部完成 ========== -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden" id="card-2">
+                <!-- 卡片头部 -->
+                <div class="px-4 py-3 border-b border-gray-50 cursor-pointer" onclick="toggleCard('card-2')">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center">
+                            <span class="text-success text-xs px-2 py-0.5 bg-success/10 rounded mr-2">已处理</span>
+                            <span class="text-gray-400 text-xs">昨天</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-down text-gray-400 text-xs transition-transform" id="card-2-icon"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-brand/10 rounded-lg flex items-center justify-center mr-2">
+                                <i class="fas fa-truck text-brand text-xs"></i>
+                            </div>
+                            <div>
+                                <div class="text-gray-800 text-sm font-medium">烟台仓 → 中心店</div>
+                                <div class="text-gray-400 text-xs">WZZB20250401002</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold text-success">92</div>
+                            <div class="text-gray-400 text-xs">总分</div>
+                        </div>
+                    </div>
+                    <!-- 进度 -->
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center text-xs">
+                            <span class="text-gray-400">关联柜组</span>
+                            <span class="ml-2 px-2 py-0.5 bg-success/10 text-success rounded">✓ 全部完成</span>
+                        </div>
+                        <button class="text-xs text-gray-500 px-3 py-1 bg-gray-100 rounded-lg">
+                            查看详情
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 柜组展开详情 -->
+                <div id="card-2-content" class="hidden">
+                    <!-- 柜组列表 -->
+                    <div class="px-4 py-2 space-y-2 bg-gray-50">
+                        <!-- 日配组 - 已完成 -->
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0 cursor-pointer hover:bg-gray-100 rounded" onclick="location.href='04-回复详情.html'">
+                            <div class="flex items-center">
+                                <span class="w-5 h-5 rounded-full bg-success/20 flex items-center justify-center mr-2">
+                                    <i class="fas fa-check text-success text-xs"></i>
+                                </span>
+                                <span class="text-gray-700 text-sm">日配组</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-lg font-bold text-success mr-3">92</span>
+                                <span class="text-xs text-gray-400">2026-04-05 10:00</span>
+                                <i class="fas fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                            </div>
+                        </div>
+                        <!-- 饮料组 - 已完成 -->
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0 cursor-pointer hover:bg-gray-100 rounded" onclick="location.href='04-回复详情.html'">
+                            <div class="flex items-center">
+                                <span class="w-5 h-5 rounded-full bg-success/20 flex items-center justify-center mr-2">
+                                    <i class="fas fa-check text-success text-xs"></i>
+                                </span>
+                                <span class="text-gray-700 text-sm">饮料组</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-lg font-bold text-success mr-3">92</span>
+                                <span class="text-xs text-gray-400">2026-04-05 10:15</span>
+                                <i class="fas fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 物流回复 -->
+                    <div class="px-4 py-2 border-t border-gray-100 bg-success/5">
+                        <div class="flex items-center text-success text-xs">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            已补发2件王老吉
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== 装载号卡片3 - 已驳回 ========== -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden" id="card-3">
+                <!-- 卡片头部 -->
+                <div class="px-4 py-3 border-b border-gray-50 cursor-pointer" onclick="toggleCard('card-3')">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center">
+                            <span class="text-danger text-xs px-2 py-0.5 bg-danger/10 rounded mr-2">已驳回</span>
+                            <span class="text-gray-400 text-xs">3天前</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-down text-gray-400 text-xs transition-transform" id="card-3-icon"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-brand/10 rounded-lg flex items-center justify-center mr-2">
+                                <i class="fas fa-truck text-brand text-xs"></i>
+                            </div>
+                            <div>
+                                <div class="text-gray-800 text-sm font-medium">威海仓 → 中心店</div>
+                                <div class="text-gray-400 text-xs">WZZB20250401003</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold text-warning">78</div>
+                            <div class="text-gray-400 text-xs">总分</div>
+                        </div>
+                    </div>
+                    <!-- 进度 -->
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center text-xs">
+                            <span class="text-gray-400">关联柜组</span>
+                            <span class="ml-2 px-2 py-0.5 bg-success/10 text-success rounded">✓ 1/1 已评</span>
+                        </div>
+                        <button class="text-xs text-danger px-3 py-1 bg-danger/10 rounded-lg">
+                            申请仲裁
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 柜组展开详情 -->
+                <div id="card-3-content" class="hidden">
+                    <!-- 柜组列表 -->
+                    <div class="px-4 py-2 space-y-2 bg-gray-50">
+                        <!-- 冷冻组 - 已驳回 -->
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0 cursor-pointer hover:bg-gray-100 rounded" onclick="location.href='04-回复详情.html'">
+                            <div class="flex items-center">
+                                <span class="w-5 h-5 rounded-full bg-danger/20 flex items-center justify-center mr-2">
+                                    <i class="fas fa-times text-danger text-xs"></i>
+                                </span>
+                                <span class="text-gray-700 text-sm">冷冻组</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-lg font-bold text-warning mr-3">78</span>
+                                <span class="text-xs text-gray-400">2026-04-04 16:00</span>
+                                <i class="fas fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 驳回原因 -->
+                    <div class="px-4 py-2 border-t border-gray-100 bg-danger/5">
+                        <div class="text-danger text-xs mb-1">
+                            <i class="fas fa-exclamation-circle mr-1"></i>
+                            物流驳回：冷链温度正常，门店误报
+                        </div>
+                        <div class="text-gray-500 text-xs">门店评价冷链异常，实际温度-18°C正常</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 底部导航栏 -->
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[375px] bg-white border-t border-gray-200 px-2 py-2 z-50">
+            <div class="flex justify-around items-center">
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-xs mt-1">首页</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-brand">
+                    <i class="fas fa-clipboard-list text-lg"></i>
+                    <span class="text-xs mt-1">评价记录</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-chart-bar text-lg"></i>
+                    <span class="text-xs mt-1">数据看板</span>
+                </div>
+                <div class="flex flex-col items-center py-1 px-4 text-gray-400">
+                    <i class="fas fa-user text-lg"></i>
+                    <span class="text-xs mt-1">我的</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleCard(cardId) {
+            const content = document.getElementById(cardId + '-content');
+            const icon = document.getElementById(cardId + '-icon');
+
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // 默认展开第一个卡片
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleCard('card-1');
+        });
+    </script>
+
+</body>
+</html>
