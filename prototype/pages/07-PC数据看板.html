@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC数据看板</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../styles/shared.css">
+    <style>
+        body {
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        .pc-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .pc-header {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .pc-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .pc-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+
+        .pc-stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+        }
+
+        .pc-stat-card:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .pc-stat-card:nth-child(3) {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .pc-stat-card:nth-child(4) {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .pc-stat-card:nth-child(5) {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .pc-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .pc-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .pc-table th {
+            text-align: left;
+            padding: 12px 8px;
+            border-bottom: 2px solid #f0f0f0;
+            color: #6b7280;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .pc-table td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+
+        .pc-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .trend-up {
+            color: #10b981;
+        }
+
+        .trend-down {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="pc-container">
+        <!-- 头部 -->
+        <div class="pc-header">
+            <div class="flex items-center">
+                <i class="fas fa-truck text-brand text-2xl mr-3"></i>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">集团物流3PL服务评价平台</h1>
+                    <p class="text-sm text-gray-500">数据中心 - 实时监控</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <select class="input" style="width: 150px;">
+                    <option>全部仓库</option>
+                    <option>威海仓</option>
+                    <option>青岛仓</option>
+                    <option>烟台仓</option>
+                </select>
+                <select class="input" style="width: 120px;">
+                    <option>本周</option>
+                    <option>本月</option>
+                    <option>本季</option>
+                </select>
+                <div class="flex items-center text-sm text-gray-500">
+                    <i class="fas fa-clock mr-2"></i>
+                    更新时间：2026-04-02 14:30
+                </div>
+            </div>
+        </div>
+
+        <!-- 核心指标 -->
+        <div class="pc-stat-grid">
+            <div class="pc-stat-card">
+                <div class="text-sm opacity-80">综合评分</div>
+                <div class="text-3xl font-bold mt-2">86.5</div>
+                <div class="flex items-center mt-2 text-sm">
+                    <i class="fas fa-arrow-up mr-1"></i> +2.3 较上月
+                </div>
+            </div>
+            <div class="pc-stat-card">
+                <div class="text-sm opacity-80">评价总量</div>
+                <div class="text-3xl font-bold mt-2">1,258</div>
+                <div class="flex items-center mt-2 text-sm">
+                    本月新增 126
+                </div>
+            </div>
+            <div class="pc-stat-card">
+                <div class="text-sm opacity-80">8小时回复率</div>
+                <div class="text-3xl font-bold mt-2">92%</div>
+                <div class="flex items-center mt-2 text-sm">
+                    <i class="fas fa-check-circle mr-1"></i> 达标
+                </div>
+            </div>
+            <div class="pc-stat-card">
+                <div class="text-sm opacity-80">本月到车</div>
+                <div class="text-3xl font-bold mt-2">156</div>
+                <div class="flex items-center mt-2 text-sm">
+                    已检查 148
+                </div>
+            </div>
+            <div class="pc-stat-card">
+                <div class="text-sm opacity-80">问题率</div>
+                <div class="text-3xl font-bold mt-2">12%</div>
+                <div class="flex items-center mt-2 text-sm">
+                    <i class="fas fa-arrow-down mr-1"></i> -3%
+                </div>
+            </div>
+        </div>
+
+        <!-- 图表区 -->
+        <div class="pc-grid-2">
+            <!-- 评分趋势 -->
+            <div class="pc-card">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-medium text-gray-800">评分趋势</h3>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center">
+                            <span class="w-3 h-3 bg-brand rounded-full mr-2"></span>
+                            <span class="text-xs text-gray-500">本店</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="w-3 h-3 bg-blue-400 rounded-full mr-2"></span>
+                            <span class="text-xs text-gray-500">物流平均</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="h-64 flex items-end justify-around">
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 bg-brand/20 rounded-t relative" style="height: 60%">
+                            <div class="absolute top-0 left-0 w-8 bg-blue-400/30 rounded-t" style="height: 100%"></div>
+                        </div>
+                        <span class="text-gray-400 text-xs mt-2">周一</span>
+                        <span class="text-brand text-sm font-medium">85</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 bg-brand/30 rounded-t relative" style="height: 70%">
+                            <div class="absolute top-0 left-0 w-8 bg-blue-400/30 rounded-t" style="height: 100%"></div>
+                        </div>
+                        <span class="text-gray-400 text-xs mt-2">周二</span>
+                        <span class="text-brand text-sm font-medium">83</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 bg-brand/40 rounded-t relative" style="height: 65%">
+                            <div class="absolute top-0 left-0 w-8 bg-blue-400/30 rounded-t" style="height: 100%"></div>
+                        </div>
+                        <span class="text-gray-400 text-xs mt-2">周三</span>
+                        <span class="text-brand text-sm font-medium">84</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 bg-brand/50 rounded-t relative" style="height: 80%">
+                            <div class="absolute top-0 left-0 w-8 bg-blue-400/30 rounded-t" style="height: 100%"></div>
+                        </div>
+                        <span class="text-gray-400 text-xs mt-2">周四</span>
+                        <span class="text-brand text-sm font-medium">86</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 bg-brand/60 rounded-t relative" style="height: 75%">
+                            <div class="absolute top-0 left-0 w-8 bg-blue-400/30 rounded-t" style="height: 100%"></div>
+                        </div>
+                        <span class="text-gray-400 text-xs mt-2">周五</span>
+                        <span class="text-brand text-sm font-medium">85</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 bg-brand/70 rounded-t relative" style="height: 85%">
+                            <div class="absolute top-0 left-0 w-8 bg-blue-400/30 rounded-t" style="height: 100%"></div>
+                        </div>
+                        <span class="text-gray-400 text-xs mt-2">周六</span>
+                        <span class="text-brand text-sm font-medium">87</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 bg-brand rounded-t relative" style="height: 90%">
+                            <div class="absolute top-0 left-0 w-8 bg-blue-400/30 rounded-t" style="height: 100%"></div>
+                        </div>
+                        <span class="text-gray-400 text-xs mt-2">周日</span>
+                        <span class="text-brand text-sm font-medium">88</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 问题分布 -->
+            <div class="pc-card">
+                <h3 class="font-medium text-gray-800 mb-4">问题标签分布</h3>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm text-gray-600">漏发商品</span>
+                            <span class="text-sm font-medium">35%</span>
+                        </div>
+                        <div class="h-3 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-danger rounded-full" style="width: 35%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm text-gray-600">冷链异常</span>
+                            <span class="text-sm font-medium">25%</span>
+                        </div>
+                        <div class="h-3 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-warning rounded-full" style="width: 25%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm text-gray-600">包装破损</span>
+                            <span class="text-sm font-medium">20%</span>
+                        </div>
+                        <div class="h-3 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-warning rounded-full" style="width: 20%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm text-gray-600">其他</span>
+                            <span class="text-sm font-medium">20%</span>
+                        </div>
+                        <div class="h-3 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-gray-300 rounded-full" style="width: 20%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 仓库排名 -->
+        <div class="pc-card">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-medium text-gray-800">物流仓库排名</h3>
+                <button class="btn btn-outline text-sm">导出数据</button>
+            </div>
+            <table class="pc-table">
+                <thead>
+                    <tr>
+                        <th>排名</th>
+                        <th>仓库</th>
+                        <th>评价数</th>
+                        <th>综合评分</th>
+                        <th>8小时回复率</th>
+                        <th>问题率</th>
+                        <th>趋势</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="pc-badge bg-brand text-white">1</span></td>
+                        <td class="font-medium">威海仓</td>
+                        <td>326</td>
+                        <td class="text-brand font-medium">89.2</td>
+                        <td class="text-success">96%</td>
+                        <td class="text-gray-500">8%</td>
+                        <td><i class="fas fa-arrow-up trend-up"></i></td>
+                        <td><button class="text-brand text-sm">详情</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="pc-badge bg-warning text-white">2</span></td>
+                        <td class="font-medium">青岛仓</td>
+                        <td>285</td>
+                        <td class="text-brand font-medium">87.5</td>
+                        <td class="text-success">94%</td>
+                        <td class="text-gray-500">12%</td>
+                        <td><i class="fas fa-arrow-up trend-up"></i></td>
+                        <td><button class="text-brand text-sm">详情</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="pc-badge bg-gray-400 text-white">3</span></td>
+                        <td class="font-medium">烟台仓</td>
+                        <td>248</td>
+                        <td class="text-brand font-medium">85.8</td>
+                        <td class="text-warning">88%</td>
+                        <td class="text-gray-500">15%</td>
+                        <td><i class="fas fa-arrow-down trend-down"></i></td>
+                        <td><button class="text-brand text-sm">详情</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="pc-badge bg-gray-200 text-gray-600">4</span></td>
+                        <td class="font-medium">济南仓</td>
+                        <td>198</td>
+                        <td class="font-medium">83.2</td>
+                        <td class="text-warning">82%</td>
+                        <td class="text-gray-500">18%</td>
+                        <td><i class="fas fa-arrow-down trend-down"></i></td>
+                        <td><button class="text-brand text-sm">详情</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="pc-badge bg-gray-200 text-gray-600">5</span></td>
+                        <td class="font-medium">临沂仓</td>
+                        <td>156</td>
+                        <td class="font-medium">80.5</td>
+                        <td class="text-danger">75%</td>
+                        <td class="text-gray-500">22%</td>
+                        <td><i class="fas fa-minus text-gray-400"></i></td>
+                        <td><button class="text-brand text-sm">详情</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 最新评价记录 -->
+        <div class="pc-card">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-medium text-gray-800">最新评价记录</h3>
+                <div class="flex items-center gap-2">
+                    <button class="btn btn-outline text-sm">筛选</button>
+                    <button class="btn btn-outline text-sm">导出</button>
+                </div>
+            </div>
+            <table class="pc-table">
+                <thead>
+                    <tr>
+                        <th>评价时间</th>
+                        <th>门店</th>
+                        <th>车牌号</th>
+                        <th>装载号</th>
+                        <th>评分</th>
+                        <th>问题标签</th>
+                        <th>回复状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2026-04-02 10:30</td>
+                        <td>中心店</td>
+                        <td>鲁K66666</td>
+                        <td>WZZB20250401001</td>
+                        <td><span class="text-brand font-medium">92</span></td>
+                        <td><span class="pc-badge bg-danger/10 text-danger">商品破损</span></td>
+                        <td><span class="pc-badge bg-success/10 text-success">已回复</span></td>
+                        <td><button class="text-brand text-sm">查看</button></td>
+                    </tr>
+                    <tr>
+                        <td>2026-04-02 09:15</td>
+                        <td>中心店</td>
+                        <td>鲁K77777</td>
+                        <td>WZZB20250401002</td>
+                        <td><span class="text-brand font-medium">85</span></td>
+                        <td><span class="pc-badge bg-warning/10 text-warning">包装破损</span></td>
+                        <td><span class="pc-badge bg-warning/10 text-warning">待回复</span></td>
+                        <td><button class="text-brand text-sm">查看</button></td>
+                    </tr>
+                    <tr>
+                        <td>2026-04-01 16:45</td>
+                        <td>东门店</td>
+                        <td>鲁K88888</td>
+                        <td>WZZB20250401003</td>
+                        <td><span class="text-brand font-medium">78</span></td>
+                        <td>
+                            <span class="pc-badge bg-danger/10 text-danger mr-1">漏发</span>
+                            <span class="pc-badge bg-warning/10 text-warning">数量不足</span>
+                        </td>
+                        <td><span class="pc-badge bg-success/10 text-success">已回复</span></td>
+                        <td><button class="text-brand text-sm">查看</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

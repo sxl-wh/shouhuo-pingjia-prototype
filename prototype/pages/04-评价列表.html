@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评价记录 - 物流评价平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#C6211A',
+                        brandLight: '#FF6D3A',
+                        success: '#0D904F',
+                        warning: '#FF9900',
+                        danger: '#D93025'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+            background: #e8e8e8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        .device-frame {
+            width: 375px;
+            height: 812px;
+            border: 12px solid #111;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            background: #f5f5f5;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        #app {
+            width: 100%;
+            height: 812px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        #app::-webkit-scrollbar { display: none; }
+
+        .device-frame::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 6px;
+            background: #111;
+            border-radius: 3px;
+            z-index: 1001;
+            pointer-events: none;
+        }
+
+        .page-container { width: 100%; height: 812px; background: #f5f5f5; position: relative; display: flex; flex-direction: column; }
+        .page-content { flex: 1; padding-bottom: 80px; overflow-y: auto; background: #f5f5f5; }
+
+        .nav-header {
+            background: white;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .nav-header-left { display: flex; align-items: center; gap: 8px; }
+        .nav-header-title { font-size: 14px; font-weight: 500; color: #1f2937; }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            padding: 8px 16px 20px;
+            z-index: 100;
+        }
+
+        .nav-items-wrapper {
+            display: flex;
+            justify-content: space-around;
+            margin-top: -4px;
+        }
+
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2px 12px;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .bottom-nav-item i { font-size: 16px; margin-bottom: 1px; }
+        .bottom-nav-item span { font-size: 9px; }
+        .cursor-pointer { cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="device-frame">
+        <div id="app">
+            <div class="page-container">
+                <div class="page-content">
+
+                <!-- 顶部导航 -->
+                <div class="nav-header" style="flex-wrap: wrap;">
+                    <div class="nav-header-left">
+                        <i class="fas fa-arrow-left text-gray-500 text-sm" onclick="history.back()"></i>
+                        <span class="nav-header-title">评价记录</span>
+                    </div>
+                    <div class="flex space-x-0.5 w-full mt-1">
+                        <span class="px-1.5 py-0.5 bg-brand text-white rounded-full text-xs flex-1 text-center">全部</span>
+                        <span class="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs flex-1 text-center">待评价</span>
+                        <span class="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs flex-1 text-center">待回复</span>
+                        <span class="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs flex-1 text-center">已处理</span>
+                        <span class="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs flex-1 text-center">已驳回</span>
+                        <span class="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs flex-1 text-center">仲裁中</span>
+                    </div>
+                </div>
+
+                <!-- 评价列表 -->
+                <div class="px-2 mt-2 space-y-2 pb-4">
+
+                    <!-- ========== 装载号卡片1 - 部分完成 ========== -->
+                    <div class="bg-white rounded-lg shadow-sm overflow-hidden" id="card-1">
+                        <!-- 卡片头部 -->
+                        <div class="px-3 py-2 border-b border-gray-50 cursor-pointer" onclick="toggleCard('card-1')">
+                            <div class="flex items-center justify-between mb-1">
+                                <div class="flex items-center">
+                                    <span class="text-warning text-xs px-1.5 py-0.5 bg-warning/10 rounded mr-1">待回复</span>
+                                    <span class="text-gray-400 text-xs">2小时前</span>
+                                </div>
+                                <i class="fas fa-chevron-down text-gray-400 text-xs transition-transform" id="card-1-icon"></i>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 bg-brand/10 rounded flex items-center justify-center mr-1.5">
+                                        <i class="fas fa-truck text-brand text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-gray-800 text-xs font-medium">威海仓 → 中心店</div>
+                                        <div class="text-gray-400 text-xs">WZZB20250401001</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xl font-bold text-brand">78</div>
+                                    <div class="text-gray-400 text-xs">总分</div>
+                                </div>
+                            </div>
+                            <!-- 进度 -->
+                            <div class="flex items-center mt-1">
+                                <span class="text-gray-400 text-xs">关联柜组</span>
+                                <span class="ml-1 px-1.5 py-0.5 bg-warning/10 text-warning rounded text-xs">2/3 已评</span>
+                            </div>
+                        </div>
+
+                        <!-- 柜组展开详情 -->
+                        <div id="card-1-content" class="hidden">
+                            <!-- 柜组列表 -->
+                            <div class="px-3 py-1.5 space-y-1 bg-gray-50">
+                                <!-- 冷冻组 -->
+                                <div class="flex items-center justify-between py-1 border-b border-gray-100 last:border-0">
+                                    <div class="flex items-center cursor-pointer" onclick="location.href='04-回复详情.html'">
+                                        <span class="w-4 h-4 rounded-full bg-success/20 flex items-center justify-center mr-1.5">
+                                            <i class="fas fa-check text-success text-xs"></i>
+                                        </span>
+                                        <span class="text-gray-700 text-xs">冷冻组</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="text-sm font-bold text-success mr-2">85</span>
+                                        <span class="text-gray-400 text-xs">04-06 14:30</span>
+                                        <button class="text-xs text-brand px-1.5 py-0.5 bg-brand/10 rounded ml-1" onclick="location.href='03-追加评价.html'">追加</button>
+                                    </div>
+                                </div>
+                                <!-- 休闲组 -->
+                                <div class="flex items-center justify-between py-1 border-b border-gray-100 last:border-0">
+                                    <div class="flex items-center cursor-pointer" onclick="location.href='04-回复详情.html'">
+                                        <span class="w-4 h-4 rounded-full bg-success/20 flex items-center justify-center mr-1.5">
+                                            <i class="fas fa-check text-success text-xs"></i>
+                                        </span>
+                                        <span class="text-gray-700 text-xs">休闲组</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="text-sm font-bold text-success mr-2">72</span>
+                                        <span class="text-gray-400 text-xs">04-06 15:20</span>
+                                        <button class="text-xs text-brand px-1.5 py-0.5 bg-brand/10 rounded ml-1" onclick="location.href='03-追加评价.html'">追加</button>
+                                    </div>
+                                </div>
+                                <!-- 调味组 -->
+                                <div class="flex items-center justify-between py-1">
+                                    <div class="flex items-center">
+                                        <span class="w-4 h-4 rounded-full bg-gray-200 flex items-center justify-center mr-1.5">
+                                            <i class="fas fa-clock text-gray-400 text-xs"></i>
+                                        </span>
+                                        <span class="text-gray-500 text-xs">调味组</span>
+                                    </div>
+                                    <button class="text-xs text-white px-1.5 py-0.5 bg-brand rounded" onclick="event.stopPropagation(); location.href='02-评价发起.html'">去评价</button>
+                                </div>
+                            </div>
+                            <!-- 问题汇总 -->
+                            <div class="px-3 py-1.5 border-t border-gray-100">
+                                <div class="flex flex-wrap gap-1">
+                                    <span class="px-1.5 py-0.5 bg-danger/10 border border-danger text-danger rounded text-xs">商品破损 -2件</span>
+                                    <span class="px-1.5 py-0.5 bg-warning/10 border border-warning text-warning rounded text-xs">配送延迟 15分钟</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========== 装载号卡片2 - 全部完成 ========== -->
+                    <div class="bg-white rounded-lg shadow-sm overflow-hidden" id="card-2">
+                        <!-- 卡片头部 -->
+                        <div class="px-3 py-2 border-b border-gray-50 cursor-pointer" onclick="toggleCard('card-2')">
+                            <div class="flex items-center justify-between mb-1">
+                                <div class="flex items-center">
+                                    <span class="text-success text-xs px-1.5 py-0.5 bg-success/10 rounded mr-1">已处理</span>
+                                    <span class="text-gray-400 text-xs">昨天</span>
+                                </div>
+                                <i class="fas fa-chevron-down text-gray-400 text-xs transition-transform" id="card-2-icon"></i>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 bg-brand/10 rounded flex items-center justify-center mr-1.5">
+                                        <i class="fas fa-truck text-brand text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-gray-800 text-xs font-medium">烟台仓 → 中心店</div>
+                                        <div class="text-gray-400 text-xs">WZZB20250401002</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xl font-bold text-success">92</div>
+                                    <div class="text-gray-400 text-xs">总分</div>
+                                </div>
+                            </div>
+                            <!-- 进度 -->
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-gray-400 text-xs">关联柜组</span>
+                                <span class="px-1.5 py-0.5 bg-success/10 text-success rounded text-xs">✓ 全部完成</span>
+                            </div>
+                        </div>
+
+                        <!-- 柜组展开详情 -->
+                        <div id="card-2-content" class="hidden">
+                            <!-- 柜组列表 -->
+                            <div class="px-3 py-1.5 space-y-1 bg-gray-50">
+                                <!-- 日配组 -->
+                                <div class="flex items-center justify-between py-1 border-b border-gray-100 last:border-0 cursor-pointer" onclick="location.href='04-回复详情.html'">
+                                    <div class="flex items-center">
+                                        <span class="w-4 h-4 rounded-full bg-success/20 flex items-center justify-center mr-1.5">
+                                            <i class="fas fa-check text-success text-xs"></i>
+                                        </span>
+                                        <span class="text-gray-700 text-xs">日配组</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="text-sm font-bold text-success mr-2">92</span>
+                                        <span class="text-gray-400 text-xs">04-05 10:00</span>
+                                    </div>
+                                </div>
+                                <!-- 饮料组 -->
+                                <div class="flex items-center justify-between py-1 cursor-pointer" onclick="location.href='04-回复详情.html'">
+                                    <div class="flex items-center">
+                                        <span class="w-4 h-4 rounded-full bg-success/20 flex items-center justify-center mr-1.5">
+                                            <i class="fas fa-check text-success text-xs"></i>
+                                        </span>
+                                        <span class="text-gray-700 text-xs">饮料组</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="text-sm font-bold text-success mr-2">92</span>
+                                        <span class="text-gray-400 text-xs">04-05 10:15</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 物流回复 -->
+                            <div class="px-3 py-1.5 border-t border-gray-100 bg-success/5">
+                                <div class="flex items-center text-success text-xs">
+                                    <i class="fas fa-check-circle mr-1"></i>
+                                    已补发2件王老吉
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========== 装载号卡片3 - 已驳回 ========== -->
+                    <div class="bg-white rounded-lg shadow-sm overflow-hidden" id="card-3">
+                        <!-- 卡片头部 -->
+                        <div class="px-3 py-2 border-b border-gray-50 cursor-pointer" onclick="toggleCard('card-3')">
+                            <div class="flex items-center justify-between mb-1">
+                                <div class="flex items-center">
+                                    <span class="text-danger text-xs px-1.5 py-0.5 bg-danger/10 rounded mr-1">已驳回</span>
+                                    <span class="text-gray-400 text-xs">3天前</span>
+                                </div>
+                                <i class="fas fa-chevron-down text-gray-400 text-xs transition-transform" id="card-3-icon"></i>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 bg-brand/10 rounded flex items-center justify-center mr-1.5">
+                                        <i class="fas fa-truck text-brand text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-gray-800 text-xs font-medium">威海仓 → 中心店</div>
+                                        <div class="text-gray-400 text-xs">WZZB20250401003</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xl font-bold text-warning">78</div>
+                                    <div class="text-gray-400 text-xs">总分</div>
+                                </div>
+                            </div>
+                            <!-- 进度 -->
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-gray-400 text-xs">关联柜组</span>
+                                <button class="text-xs text-danger px-1.5 py-0.5 bg-danger/10 rounded">申请仲裁</button>
+                            </div>
+                        </div>
+
+                        <!-- 柜组展开详情 -->
+                        <div id="card-3-content" class="hidden">
+                            <!-- 柜组列表 -->
+                            <div class="px-3 py-1.5 space-y-1 bg-gray-50">
+                                <!-- 冷冻组 -->
+                                <div class="flex items-center justify-between py-1 cursor-pointer" onclick="location.href='04-回复详情.html'">
+                                    <div class="flex items-center">
+                                        <span class="w-4 h-4 rounded-full bg-danger/20 flex items-center justify-center mr-1.5">
+                                            <i class="fas fa-times text-danger text-xs"></i>
+                                        </span>
+                                        <span class="text-gray-700 text-xs">冷冻组</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="text-sm font-bold text-warning mr-2">78</span>
+                                        <span class="text-gray-400 text-xs">04-04 16:00</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 驳回原因 -->
+                            <div class="px-3 py-1.5 border-t border-gray-100 bg-danger/5">
+                                <div class="text-danger text-xs">
+                                    <i class="fas fa-exclamation-circle mr-1"></i>
+                                    物流驳回：冷链温度正常，门店误报
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 底部导航栏 -->
+                <div class="bottom-nav">
+                    <div class="nav-items-wrapper">
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='../index.html'">
+                            <i class="fas fa-home"></i>
+                            <span>首页</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #c6211a;">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>评价记录</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='06-移动端看板.html'">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>数据看板</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='07-我的.html'">
+                            <i class="fas fa-user"></i>
+                            <span>我的</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleCard(cardId) {
+            const content = document.getElementById(cardId + '-content');
+            const icon = document.getElementById(cardId + '-icon');
+
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleCard('card-1');
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>收车检查</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+            background: #e8e8e8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .device-frame {
+            width: 375px;
+            height: 812px;
+            border: 12px solid #111;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            background: #f5f5f5;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .device-frame::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 6px;
+            background: #111;
+            border-radius: 3px;
+            z-index: 1000;
+        }
+
+        #app {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        #app::-webkit-scrollbar { display: none; }
+
+        .bg-white { background: white; }
+        .bg-gray-50 { background: #f9fafb; }
+        .bg-gray-100 { background: #f3f4f6; }
+        .bg-brand { background: #C6211A; }
+        .bg-brand-5 { background: rgba(198, 33, 26, 0.05); }
+        .bg-success { background: #0D904F; }
+        .bg-success-10 { background: rgba(13, 144, 79, 0.1); }
+        .bg-danger { background: #D93025; }
+        .bg-danger-10 { background: rgba(220, 38, 38, 0.1); }
+
+        .text-white { color: white; }
+        .text-gray-400 { color: #9ca3af; }
+        .text-gray-500 { color: #6b7280; }
+        .text-gray-600 { color: #4b5563; }
+        .text-gray-800 { color: #1f2937; }
+        .text-success { color: #0D904F; }
+        .text-brand { color: #C6211A; }
+        .text-danger { color: #D93025; }
+
+        .text-xs { font-size: 11px; }
+        .text-sm { font-size: 12px; }
+        .text-base { font-size: 16px; }
+        .text-lg { font-size: 18px; }
+
+        .font-medium { font-weight: 500; }
+
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .flex-1 { flex: 1; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-around { justify-content: space-around; }
+        .gap-1 { gap: 4px; }
+        .gap-2 { gap: 8px; }
+
+        .p-3 { padding: 12px; }
+        .px-3 { padding-left: 12px; padding-right: 12px; }
+        .px-4 { padding-left: 16px; padding-right: 16px; }
+        .py-1 { padding-top: 4px; padding-bottom: 4px; }
+        .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+        .py-2 { padding-top: 8px; padding-bottom: 8px; }
+        .py-3 { padding-top: 12px; padding-bottom: 12px; }
+
+        .mt-2 { margin-top: 8px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mr-0\.5 { margin-right: 2px; }
+        .mr-1 { margin-right: 4px; }
+        .mb-1 { margin-bottom: 4px; }
+
+        .mx-3 { margin-left: 12px; margin-right: 12px; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+
+        .rounded-lg { border-radius: 8px; }
+        .rounded-xl { border-radius: 12px; }
+        .rounded-md { border-radius: 6px; }
+        .rounded-full { border-radius: 9999px; }
+
+        .shadow-sm { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); }
+        .shadow-lg { box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1); }
+
+        .w-full { width: 100%; }
+        .w-14 { width: 56px; }
+        .w-16 { width: 64px; }
+        .w-20 { width: 80px; }
+        .h-14 { height: 56px; }
+
+        .border { border: 1px solid #e5e7eb; }
+        .border-b { border-bottom: 1px solid #e5e7eb; }
+        .border-t { border-top: 1px solid #e5e7eb; }
+        .border-gray-200 { border-color: #e5e7eb; }
+        .border-dashed { border-style: dashed; }
+
+        .cursor-pointer { cursor: pointer; }
+        .resize-none { resize: none; }
+        .whitespace-nowrap { white-space: nowrap; }
+        .transition-all { transition: all; }
+        .duration-200 { transition-duration: 200ms; }
+
+        .page-container { width: 100%; height: 812px; background: #f5f5f5; position: relative; display: flex; flex-direction: column; }
+        .page-content { flex: 1; padding-bottom: 80px; background: #f5f5f5; overflow-y: auto; }
+
+        .nav-header {
+            background: white;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .nav-header-left { display: flex; align-items: center; gap: 8px; }
+        .nav-header-title { font-size: 16px; font-weight: 500; color: #1f2937; }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            padding: 8px 16px 20px;
+            z-index: 100;
+        }
+
+        .nav-items-wrapper {
+            display: flex;
+            justify-content: space-around;
+            margin-top: -6px;
+        }
+
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4px 16px;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .bottom-nav-item i { font-size: 18px; margin-bottom: 2px; }
+        .bottom-nav-item span { font-size: 10px; }
+        .cursor-pointer { cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="device-frame">
+        <div id="app">
+            <div class="page-container">
+                <div class="page-content">
+                <!-- 顶部导航 -->
+                    <div class="nav-header">
+                        <div class="nav-header-left">
+                            <i class="fas fa-arrow-left text-gray-600" style="cursor: pointer;" onclick="window.location.href='01-选择车辆.html'"></i>
+                            <span class="nav-header-title">收车检查</span>
+                        </div>
+                    </div>
+
+                    <!-- 装载号信息卡片 -->
+                    <div class="bg-white mx-3 mt-2 rounded-lg shadow-sm overflow-hidden">
+                        <div class="bg-brand px-3 py-1.5" style="border-top-left-radius: 8px; border-top-right-radius: 8px;">
+                            <div class="flex items-center justify-between">
+                                <span class="text-white text-xs">装载号</span>
+                                <span class="text-white font-medium text-sm">W001250831000025</span>
+                            </div>
+                        </div>
+                        <div class="px-3 py-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-gray-500">威海仓</span>
+                                <span class="text-gray-400">→</span>
+                                <span class="text-gray-800">中心店</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 温度检测卡片 -->
+                    <div class="bg-white mx-3 mt-2 rounded-lg shadow-sm p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-gray-800 font-medium text-sm">温度检测</span>
+                            <span class="text-xs text-gray-400"><i class="fas fa-info-circle text-brand mr-0.5"></i>标准：<span class="text-brand">-18℃</span>冷冻 / <span class="text-brand">0-6℃</span>冷藏</span>
+                        </div>
+
+                        <!-- 温度类型切换 -->
+                        <div class="flex gap-1 mb-2">
+                            <button id="tab-cold" class="px-4 py-1.5 text-xs font-medium bg-brand text-white rounded-md w-16 cursor-pointer" style="transition: all 0.3s ease;" onclick="switchTab('cold')">
+                                冷冻
+                            </button>
+                            <button id="tab-frozen" class="px-4 py-1.5 text-xs font-medium bg-gray-100 text-gray-500 rounded-md w-16 cursor-pointer" style="transition: all 0.3s ease;" onclick="switchTab('frozen')">
+                                冷藏
+                            </button>
+                        </div>
+
+                        <!-- 实测温度输入 + 判断结果一行 -->
+                        <div class="flex items-center gap-2">
+                            <div class="bg-gray-50 rounded-lg px-3 py-2 flex-1 flex items-center justify-center gap-1">
+                                <span class="text-gray-400 text-xs">实测</span>
+                                <input type="number" id="temp-input" value="-18.5" step="0.1" class="w-14 bg-white rounded-lg text-center text-base font-bold text-gray-800 border border-gray-200" style="outline: none;" oninput="checkTemp()">
+                                <span class="text-gray-500 text-xs">℃</span>
+                            </div>
+                            <div id="temp-result" class="px-3 py-2 bg-success-10 rounded-lg flex items-center gap-1">
+                                <i class="fas fa-check-circle text-success text-xs"></i>
+                                <span class="text-success text-xs font-medium">达标</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 车辆检查卡片 -->
+                    <div class="bg-white mx-3 mt-2 rounded-lg shadow-sm p-3">
+                        <div class="text-gray-800 font-medium text-sm mb-2">车辆检查</div>
+
+                        <!-- 检查项 -->
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <!-- 密封条检查 -->
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600 text-xs">密封条是否完好</span>
+                                <div class="flex gap-2">
+                                    <button id="seal-ok" class="px-3 py-1.5 bg-success text-white rounded-lg text-xs whitespace-nowrap w-20" onclick="selectSeal('ok')">
+                                        <i class="fas fa-check mr-1"></i>完好
+                                    </button>
+                                    <button id="seal-bad" class="px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20" onclick="selectSeal('bad')">
+                                        <i class="fas fa-times mr-1"></i>异常
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 冷链车卫生 -->
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600 text-xs">冷链车是否卫生</span>
+                                <div class="flex gap-2">
+                                    <button id="hygiene-ok" class="px-3 py-1.5 bg-success text-white rounded-lg text-xs whitespace-nowrap w-20" onclick="selectHygiene('ok')">
+                                        <i class="fas fa-check mr-1"></i>干净
+                                    </button>
+                                    <button id="hygiene-bad" class="px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20" onclick="selectHygiene('bad')">
+                                        <i class="fas fa-times mr-1"></i>异常
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 气味检查 -->
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600 text-xs">有无不良气味</span>
+                                <div class="flex gap-2">
+                                    <button id="smell-ok" class="px-3 py-1.5 bg-success text-white rounded-lg text-xs whitespace-nowrap w-20" onclick="selectSmell('ok')">
+                                        <i class="fas fa-check mr-1"></i>无异味
+                                    </button>
+                                    <button id="smell-bad" class="px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20" onclick="selectSmell('bad')">
+                                        <i class="fas fa-times mr-1"></i>异常
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 上传照片卡片 -->
+                    <div class="bg-white mx-3 mt-2 rounded-lg shadow-sm p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="text-gray-800 font-medium text-sm">现场照片</div>
+                            <span class="text-xs text-gray-400">最多9张</span>
+                        </div>
+                        <div class="text-gray-500 text-xs mb-2">可拍摄温度记录、密封条、车厢卫生等</div>
+                        <div class="flex gap-2">
+                            <div class="w-14 h-14 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200 relative">
+                                <i class="fas fa-image text-gray-300 text-lg"></i>
+                                <button class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-danger text-white rounded-full flex items-center justify-center">
+                                    <i class="fas fa-times text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="w-14 h-14 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200 relative">
+                                <i class="fas fa-image text-gray-300 text-lg"></i>
+                                <button class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-danger text-white rounded-full flex items-center justify-center">
+                                    <i class="fas fa-times text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="w-14 h-14 rounded-lg flex flex-col items-center justify-center border-2 border-dashed cursor-pointer" style="background: rgba(198, 33, 26, 0.05); border-color: rgba(198, 33, 26, 0.3);">
+                                <i class="fas fa-plus mb-1" style="color: rgba(198, 33, 26, 0.5);"></i>
+                                <span class="text-xs" style="color: rgba(198, 33, 26, 0.5);">添加</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 备注卡片 -->
+                    <div class="bg-white mx-3 mt-2 rounded-lg shadow-sm p-3">
+                        <div class="text-gray-800 font-medium text-sm mb-2">备注说明</div>
+                        <textarea class="w-full px-3 py-2 bg-gray-50 rounded-lg text-sm resize-none" style="border: 1px solid #e5e7eb; outline: none;" rows="2" placeholder="补充说明检查异常情况..."></textarea>
+                    </div>
+
+                    <!-- 底部提交按钮 -->
+                    <div class="mx-3 mt-3 mb-3">
+                        <button class="w-full py-3 bg-brand text-white rounded-xl text-sm font-medium shadow-lg">
+                            提交检查
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 底部导航栏 -->
+                <div class="bottom-nav">
+                    <div class="nav-items-wrapper">
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='../index.html'">
+                            <i class="fas fa-home"></i>
+                            <span>首页</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='04-评价列表.html'">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>评价记录</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='06-移动端看板.html'">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>数据看板</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='07-我的.html'">
+                            <i class="fas fa-user"></i>
+                            <span>我的</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'cold';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            const tabCold = document.getElementById('tab-cold');
+            const tabFrozen = document.getElementById('tab-frozen');
+            const tempInput = document.getElementById('temp-input');
+
+            if (tab === 'cold') {
+                tabCold.className = 'px-4 py-1.5 text-xs font-medium bg-brand text-white rounded-md w-16 cursor-pointer';
+                tabFrozen.className = 'px-4 py-1.5 text-xs font-medium bg-gray-100 text-gray-500 rounded-md w-16 cursor-pointer';
+                tempInput.placeholder = '-18.0';
+            } else {
+                tabFrozen.className = 'px-4 py-1.5 text-xs font-medium bg-brand text-white rounded-md w-16 cursor-pointer';
+                tabCold.className = 'px-4 py-1.5 text-xs font-medium bg-gray-100 text-gray-500 rounded-md w-16 cursor-pointer';
+                tempInput.placeholder = '0~6';
+            }
+            checkTemp();
+        }
+
+        function checkTemp() {
+            const tempInput = document.getElementById('temp-input');
+            const tempResult = document.getElementById('temp-result');
+            const temp = parseFloat(tempInput.value);
+
+            let isOk = false;
+            if (currentTab === 'cold') {
+                isOk = temp <= -18;
+            } else {
+                isOk = temp >= 0 && temp <= 6;
+            }
+
+            if (isOk) {
+                tempResult.className = 'px-3 py-2 bg-success-10 rounded-lg flex items-center gap-1';
+                tempResult.innerHTML = '<i class="fas fa-check-circle text-success text-xs"></i><span class="text-success text-xs font-medium">达标</span>';
+            } else {
+                tempResult.className = 'px-3 py-2 bg-danger-10 rounded-lg flex items-center gap-1';
+                tempResult.innerHTML = '<i class="fas fa-times-circle text-danger text-xs"></i><span class="text-danger text-xs font-medium">异常</span>';
+            }
+        }
+
+        function selectSeal(status) {
+            const btnOk = document.getElementById('seal-ok');
+            const btnBad = document.getElementById('seal-bad');
+            if (status === 'ok') {
+                btnOk.className = 'px-3 py-1.5 bg-success text-white rounded-lg text-xs whitespace-nowrap w-20';
+                btnBad.className = 'px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20';
+            } else {
+                btnBad.className = 'px-3 py-1.5 bg-danger text-white rounded-lg text-xs whitespace-nowrap w-20';
+                btnOk.className = 'px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20';
+            }
+        }
+
+        function selectHygiene(status) {
+            const btnOk = document.getElementById('hygiene-ok');
+            const btnBad = document.getElementById('hygiene-bad');
+            if (status === 'ok') {
+                btnOk.className = 'px-3 py-1.5 bg-success text-white rounded-lg text-xs whitespace-nowrap w-20';
+                btnBad.className = 'px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20';
+            } else {
+                btnBad.className = 'px-3 py-1.5 bg-danger text-white rounded-lg text-xs whitespace-nowrap w-20';
+                btnOk.className = 'px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20';
+            }
+        }
+
+        function selectSmell(status) {
+            const btnOk = document.getElementById('smell-ok');
+            const btnBad = document.getElementById('smell-bad');
+            if (status === 'ok') {
+                btnOk.className = 'px-3 py-1.5 bg-success text-white rounded-lg text-xs whitespace-nowrap w-20';
+                btnBad.className = 'px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20';
+            } else {
+                btnBad.className = 'px-3 py-1.5 bg-danger text-white rounded-lg text-xs whitespace-nowrap w-20';
+                btnOk.className = 'px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs whitespace-nowrap w-20';
+            }
+        }
+    </script>
+</body>
+</html>

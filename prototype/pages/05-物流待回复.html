@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物流待回复</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../styles/shared.css">
+</head>
+<body>
+    <div class="page-container">
+        <!-- 顶部导航 -->
+        <div class="nav-header">
+            <div class="nav-header-left">
+                <i class="fas fa-arrow-left text-gray-600 back-btn"></i>
+                <span class="nav-header-title">待回复评价</span>
+            </div>
+            <span class="nav-header-badge badge-warning">2条待回复</span>
+        </div>
+
+        <div class="page-content">
+            <!-- 统计 -->
+            <div class="grid grid-cols-3 gap-3 mx-3 mt-3">
+                <div class="stat-card">
+                    <div class="text-xl font-bold text-success">8</div>
+                    <div class="text-xs text-gray-500 mt-1">已回复</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-xl font-bold text-warning">2</div>
+                    <div class="text-xs text-gray-500 mt-1">待回复</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-xl font-bold text-brand">1</div>
+                    <div class="text-xs text-gray-500 mt-1">处理中</div>
+                </div>
+            </div>
+
+            <!-- 评价列表 -->
+            <div id="logistics-list"></div>
+        </div>
+
+        <!-- 回复弹窗 -->
+        <div id="reply-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-end justify-center">
+            <div class="w-full max-w-[375px] bg-white rounded-t-2xl p-4" style="max-height: 80vh; overflow-y: auto;">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-lg font-medium">回复评价</span>
+                    <i class="fas fa-times text-gray-400" onclick="closeReplyModal()"></i>
+                </div>
+                <div class="mb-4">
+                    <div class="text-sm text-gray-600 mb-2">回复内容</div>
+                    <textarea class="input" rows="4" placeholder="请输入回复内容..."></textarea>
+                </div>
+                <div class="mb-4">
+                    <div class="text-sm text-gray-600 mb-2">处理结果</div>
+                    <select class="input">
+                        <option>已核实问题</option>
+                        <option>已补发商品</option>
+                        <option>已退款处理</option>
+                        <option>其他处理</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary w-full py-3" onclick="submitReply()">提交回复</button>
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="bottom-nav">
+            <div class="bottom-nav-item">
+                <i class="fas fa-home"></i>
+                <span>首页</span>
+            </div>
+            <div class="bottom-nav-item">
+                <i class="fas fa-list"></i>
+                <span>评价</span>
+            </div>
+            <div class="bottom-nav-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>看板</span>
+            </div>
+            <div class="bottom-nav-item active">
+                <i class="fas fa-user"></i>
+                <span>我的</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showReplyModal(id) {
+            document.getElementById('reply-modal').classList.remove('hidden');
+        }
+
+        function closeReplyModal() {
+            document.getElementById('reply-modal').classList.add('hidden');
+        }
+
+        function submitReply() {
+            alert('回复提交成功！');
+            closeReplyModal();
+        }
+    </script>
+</body>
+</html>

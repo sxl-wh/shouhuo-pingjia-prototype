@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据看板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#C6211A',
+                        brandLight: '#FF6D3A',
+                        success: '#0D904F',
+                        warning: '#FF9900',
+                        danger: '#D93025'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+            background: #e8e8e8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        .device-frame {
+            width: 375px;
+            height: 812px;
+            border: 12px solid #111;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            background: #f5f5f5;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        #app {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        #app::-webkit-scrollbar { display: none; }
+
+        .device-frame::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 6px;
+            background: #111;
+            border-radius: 3px;
+            z-index: 1001;
+            pointer-events: none;
+        }
+
+        .page-container { width: 100%; height: 812px; background: #f5f5f5; position: relative; display: flex; flex-direction: column; }
+        .page-content { flex: 1; padding-bottom: 80px; background: #f5f5f5; overflow-y: auto; }
+
+        .nav-header {
+            background: white;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .nav-header-left { display: flex; align-items: center; gap: 8px; }
+        .nav-header-title { font-size: 16px; font-weight: 500; color: #1f2937; }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            padding: 8px 16px 20px;
+            z-index: 100;
+        }
+
+        .nav-items-wrapper {
+            display: flex;
+            justify-content: space-around;
+            margin-top: -6px;
+        }
+
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4px 16px;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .bottom-nav-item i { font-size: 18px; margin-bottom: 2px; }
+        .bottom-nav-item span { font-size: 10px; }
+        .cursor-pointer { cursor: pointer; }
+
+        .stat-card { background: white; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .card { background: white; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+    <div class="device-frame">
+        <div id="app">
+            <div class="page-container">
+                <div class="page-content">
+
+                <!-- 顶部导航 -->
+                <div class="nav-header">
+                    <div class="nav-header-left">
+                        <i class="fas fa-arrow-left text-gray-600 cursor-pointer" onclick="history.back()"></i>
+                        <span class="nav-header-title">数据看板</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <select class="text-xs text-gray-600 bg-gray-100 rounded px-2 py-1 border-0">
+                            <option>全部仓库</option>
+                            <option>威海仓</option>
+                            <option>青岛仓</option>
+                            <option>烟台仓</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 时间筛选 -->
+                <div class="px-3 py-2 bg-white border-b border-gray-100">
+                    <div class="flex bg-gray-100 rounded-lg p-1">
+                        <button class="flex-1 py-1.5 rounded-md text-xs font-medium bg-white text-brand shadow-sm">本周</button>
+                        <button class="flex-1 py-1.5 rounded-md text-xs font-medium text-gray-500">本月</button>
+                        <button class="flex-1 py-1.5 rounded-md text-xs font-medium text-gray-500">本季</button>
+                    </div>
+                </div>
+
+                <!-- 核心指标卡片 -->
+                <div class="grid grid-cols-2 gap-3 mx-3 mt-3">
+                    <div class="stat-card">
+                        <div class="text-gray-500 text-xs mb-1">综合评分</div>
+                        <div class="text-3xl font-bold text-brand">86.5</div>
+                        <div class="flex items-center mt-1">
+                            <i class="fas fa-arrow-up text-success text-xs mr-1"></i>
+                            <span class="text-success text-xs">+2.3</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="text-gray-500 text-xs mb-1">评价总量</div>
+                        <div class="text-3xl font-bold text-gray-800">1,258</div>
+                        <div class="text-gray-400 text-xs mt-1">本月新增 126</div>
+                    </div>
+                </div>
+
+                <!-- 收货工作进度 -->
+                <div class="card mx-3 mt-3">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-gray-800 font-medium text-sm">收货工作进度</span>
+                        <span class="text-xs text-gray-400">本月</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2">
+                        <div class="text-center p-2 bg-blue-50 rounded-lg">
+                            <div class="text-lg font-bold text-blue-600">156</div>
+                            <div class="text-xs text-gray-500">装载总数</div>
+                        </div>
+                        <div class="text-center p-2 bg-success/10 rounded-lg">
+                            <div class="text-lg font-bold text-success">142</div>
+                            <div class="text-xs text-gray-500">已评价</div>
+                        </div>
+                        <div class="text-center p-2 bg-warning/10 rounded-lg">
+                            <div class="text-lg font-bold text-warning">16</div>
+                            <div class="text-xs text-gray-500">待回复</div>
+                        </div>
+                        <div class="text-center p-2 bg-gray-50 rounded-lg">
+                            <div class="text-lg font-bold text-gray-600">126</div>
+                            <div class="text-xs text-gray-500">已回复</div>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-gray-100">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-gray-400">完成率</span>
+                            <span class="text-success font-medium">91%</span>
+                        </div>
+                        <div class="h-1.5 bg-gray-100 rounded-full mt-1 overflow-hidden">
+                            <div class="h-full bg-success rounded-full" style="width: 91%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 收车检查进度 -->
+                <div class="card mx-3 mt-3">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-gray-800 font-medium text-sm">收车检查进度</span>
+                        <span class="text-xs text-gray-400">本月</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="text-center p-2 bg-blue-50 rounded-lg">
+                            <div class="text-xl font-bold text-blue-600">156</div>
+                            <div class="text-xs text-gray-500">到车总数</div>
+                        </div>
+                        <div class="text-center p-2 bg-success/10 rounded-lg">
+                            <div class="text-xl font-bold text-success">148</div>
+                            <div class="text-xs text-gray-500">已检查</div>
+                        </div>
+                        <div class="text-center p-2 bg-warning/10 rounded-lg">
+                            <div class="text-xl font-bold text-warning">8</div>
+                            <div class="text-xs text-gray-500">待复查</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 评分趋势 -->
+                <div class="card mx-3 mt-3">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-gray-800 font-medium text-sm">评分趋势</span>
+                        <div class="flex items-center space-x-3">
+                            <div class="flex items-center">
+                                <span class="w-2 h-2 bg-brand rounded-full mr-1"></span>
+                                <span class="text-xs text-gray-500">本店</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="w-2 h-2 bg-blue-400 rounded-full mr-1"></span>
+                                <span class="text-xs text-gray-500">物流平均</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative h-32">
+                        <svg class="w-full h-full" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet">
+                            <line x1="0" y1="30" x2="320" y2="30" stroke="#f0f0f0" stroke-width="1"/>
+                            <line x1="0" y1="60" x2="320" y2="60" stroke="#f0f0f0" stroke-width="1"/>
+                            <line x1="0" y1="90" x2="320" y2="90" stroke="#f0f0f0" stroke-width="1"/>
+                            <text x="5" y="33" font-size="10" fill="#9CA3AF">90</text>
+                            <text x="5" y="63" font-size="10" fill="#9CA3AF">80</text>
+                            <text x="5" y="93" font-size="10" fill="#9CA3AF">70</text>
+                            <rect x="20" y="36" width="24" height="54" fill="#C6211A" rx="2" opacity="0.9"/>
+                            <rect x="62" y="48" width="24" height="42" fill="#C6211A" rx="2" opacity="0.9"/>
+                            <rect x="104" y="42" width="24" height="48" fill="#C6211A" rx="2" opacity="0.9"/>
+                            <rect x="146" y="30" width="24" height="60" fill="#C6211A" rx="2" opacity="0.9"/>
+                            <rect x="188" y="36" width="24" height="54" fill="#C6211A" rx="2" opacity="0.9"/>
+                            <rect x="230" y="24" width="24" height="66" fill="#C6211A" rx="2" opacity="0.9"/>
+                            <rect x="272" y="18" width="24" height="72" fill="#C6211A" rx="2" opacity="0.9"/>
+                            <polyline points="32,54 74,60 116,54 158,48 200,54 242,48 284,42" fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="32" cy="54" r="2.5" fill="#3B82F6"/>
+                            <circle cx="74" cy="60" r="2.5" fill="#3B82F6"/>
+                            <circle cx="116" cy="54" r="2.5" fill="#3B82F6"/>
+                            <circle cx="158" cy="48" r="2.5" fill="#3B82F6"/>
+                            <circle cx="200" cy="54" r="2.5" fill="#3B82F6"/>
+                            <circle cx="242" cy="48" r="2.5" fill="#3B82F6"/>
+                            <circle cx="284" cy="42" r="2.5" fill="#3B82F6"/>
+                            <text x="26" y="108" font-size="9" fill="#9CA3AF" text-anchor="middle">周一</text>
+                            <text x="68" y="108" font-size="9" fill="#9CA3AF" text-anchor="middle">周二</text>
+                            <text x="110" y="108" font-size="9" fill="#9CA3AF" text-anchor="middle">周三</text>
+                            <text x="152" y="108" font-size="9" fill="#9CA3AF" text-anchor="middle">周四</text>
+                            <text x="194" y="108" font-size="9" fill="#9CA3AF" text-anchor="middle">周五</text>
+                            <text x="236" y="108" font-size="9" fill="#9CA3AF" text-anchor="middle">周六</text>
+                            <text x="278" y="108" font-size="9" fill="#9CA3AF" text-anchor="middle">周日</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 问题分布 -->
+                <div class="card mx-3 mt-3 mb-4">
+                    <div class="text-gray-800 font-medium text-sm mb-3">问题标签分布</div>
+                    <div class="space-y-2">
+                        <div class="flex items-center">
+                            <span class="text-gray-500 text-xs w-16">漏发商品</span>
+                            <div class="flex-1 mx-2">
+                                <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-danger rounded-full" style="width: 35%"></div>
+                                </div>
+                            </div>
+                            <span class="text-gray-500 text-xs w-8">35%</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-gray-500 text-xs w-16">冷链异常</span>
+                            <div class="flex-1 mx-2">
+                                <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-warning rounded-full" style="width: 25%"></div>
+                                </div>
+                            </div>
+                            <span class="text-gray-500 text-xs w-8">25%</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-gray-500 text-xs w-16">包装破损</span>
+                            <div class="flex-1 mx-2">
+                                <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-warning rounded-full" style="width: 20%"></div>
+                                </div>
+                            </div>
+                            <span class="text-gray-500 text-xs w-8">20%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 物流排名 -->
+                <div class="card mx-3 mt-3 mb-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-gray-800 font-medium text-sm">物流排名</span>
+                        <span class="text-xs text-gray-400">本月</span>
+                    </div>
+                    <!-- 表头 -->
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100 text-xs text-gray-400">
+                        <span class="w-8">排名</span>
+                        <span class="flex-1">仓库</span>
+                        <span class="w-10 text-center">评价数</span>
+                        <span class="w-12 text-right">评分</span>
+                        <span class="w-10 text-right">回复率</span>
+                        <span class="w-10 text-right">趋势</span>
+                    </div>
+                    <!-- 排名数据 -->
+                    <div class="flex items-center justify-between py-2.5 border-b border-gray-50 text-xs">
+                        <span class="w-8"><span class="inline-flex items-center justify-center w-5 h-5 bg-brand text-white rounded text-xs font-medium">1</span></span>
+                        <span class="flex-1 text-gray-800 font-medium">威海仓</span>
+                        <span class="w-10 text-center text-gray-600">326</span>
+                        <span class="w-12 text-right text-brand font-medium">89.2</span>
+                        <span class="w-10 text-right text-success">96%</span>
+                        <span class="w-10 text-right"><i class="fas fa-arrow-up text-success text-xs"></i></span>
+                    </div>
+                    <div class="flex items-center justify-between py-2.5 border-b border-gray-50 text-xs">
+                        <span class="w-8"><span class="inline-flex items-center justify-center w-5 h-5 bg-warning text-white rounded text-xs font-medium">2</span></span>
+                        <span class="flex-1 text-gray-800 font-medium">青岛仓</span>
+                        <span class="w-10 text-center text-gray-600">285</span>
+                        <span class="w-12 text-right text-brand font-medium">87.5</span>
+                        <span class="w-10 text-right text-success">94%</span>
+                        <span class="w-10 text-right"><i class="fas fa-arrow-up text-success text-xs"></i></span>
+                    </div>
+                    <div class="flex items-center justify-between py-2.5 border-b border-gray-50 text-xs">
+                        <span class="w-8"><span class="inline-flex items-center justify-center w-5 h-5 bg-gray-400 text-white rounded text-xs font-medium">3</span></span>
+                        <span class="flex-1 text-gray-800 font-medium">烟台仓</span>
+                        <span class="w-10 text-center text-gray-600">248</span>
+                        <span class="w-12 text-right text-brand font-medium">85.8</span>
+                        <span class="w-10 text-right text-warning">88%</span>
+                        <span class="w-10 text-right"><i class="fas fa-arrow-down text-danger text-xs"></i></span>
+                    </div>
+                    <div class="flex items-center justify-between py-2.5 border-b border-gray-50 text-xs">
+                        <span class="w-8"><span class="inline-flex items-center justify-center w-5 h-5 bg-gray-300 text-gray-600 rounded text-xs font-medium">4</span></span>
+                        <span class="flex-1 text-gray-800 font-medium">济南仓</span>
+                        <span class="w-10 text-center text-gray-600">198</span>
+                        <span class="w-12 text-right text-gray-600 font-medium">83.2</span>
+                        <span class="w-10 text-right text-warning">82%</span>
+                        <span class="w-10 text-right"><i class="fas fa-arrow-down text-danger text-xs"></i></span>
+                    </div>
+                    <div class="flex items-center justify-between py-2.5 text-xs">
+                        <span class="w-8"><span class="inline-flex items-center justify-center w-5 h-5 bg-gray-200 text-gray-500 rounded text-xs font-medium">5</span></span>
+                        <span class="flex-1 text-gray-800 font-medium">临沂仓</span>
+                        <span class="w-10 text-center text-gray-600">156</span>
+                        <span class="w-12 text-right text-gray-600 font-medium">80.5</span>
+                        <span class="w-10 text-right text-danger">75%</span>
+                        <span class="w-10 text-right"><i class="fas fa-minus text-gray-400 text-xs"></i></span>
+                    </div>
+                </div>
+
+                </div>
+
+                <!-- 底部导航栏 -->
+                <div class="bottom-nav">
+                    <div class="nav-items-wrapper">
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='../index.html'">
+                            <i class="fas fa-home"></i>
+                            <span>首页</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='04-评价列表.html'">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>评价记录</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #c6211a;">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>数据看板</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='07-我的.html'">
+                            <i class="fas fa-user"></i>
+                            <span>我的</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

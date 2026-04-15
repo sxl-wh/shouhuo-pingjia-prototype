@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>追加评价 - 物流评价平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#C6211A',
+                        brandLight: '#FF6D3A',
+                        success: '#0D904F',
+                        warning: '#FF9900',
+                        danger: '#D93025'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+            background: #e8e8e8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        .device-frame {
+            width: 375px;
+            height: 812px;
+            border: 12px solid #111;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            background: #f5f5f5;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        #app {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        #app::-webkit-scrollbar { display: none; }
+
+        .device-frame::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 6px;
+            background: #111;
+            border-radius: 3px;
+            z-index: 1001;
+            pointer-events: none;
+        }
+
+        .page-container { width: 100%; min-height: 100vh; background: #f5f5f5; position: relative; }
+        .page-content { padding-bottom: 80px; min-height: calc(100vh - 60px); background: #f5f5f5; }
+
+        .nav-header {
+            background: white;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .nav-header-left { display: flex; align-items: center; gap: 8px; }
+        .nav-header-title { font-size: 16px; font-weight: 500; color: #1f2937; }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            padding: 8px 16px 20px;
+            z-index: 100;
+        }
+
+        .nav-items-wrapper {
+            display: flex;
+            justify-content: space-around;
+            margin-top: -6px;
+        }
+
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4px 16px;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .bottom-nav-item i { font-size: 18px; margin-bottom: 2px; }
+        .bottom-nav-item span { font-size: 10px; }
+        .cursor-pointer { cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="device-frame">
+        <div id="app">
+            <div class="page-container">
+                <div class="page-content">
+
+                <!-- 顶部导航 -->
+                <div class="nav-header">
+                    <div class="nav-header-left">
+                        <i class="fas fa-arrow-left text-gray-600 cursor-pointer" onclick="history.back()"></i>
+                        <span class="nav-header-title">追加评价</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-xs text-gray-400">共 2 个装载号</span>
+                    </div>
+                </div>
+
+                <!-- 说明提示 -->
+                <div class="mx-3 mt-3 px-4 py-3 bg-warning/10 rounded-xl border border-warning/20">
+                    <div class="flex items-start">
+                        <i class="fas fa-info-circle text-warning mt-0.5 mr-2"></i>
+                        <div class="text-xs text-gray-600">
+                            <div class="font-medium text-gray-700 mb-1">什么是追加评价？</div>
+                            <div>评价提交后24小时内，如发现新问题或需要补充评价，可对已评价柜组进行追加修改。</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 待追加评价列表 -->
+                <div class="px-3 mt-3 space-y-3 pb-4">
+
+                    <!-- ========== 装载号1 - 待追加 ========== -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <!-- 装载号头部 -->
+                        <div class="px-4 py-3 border-b border-gray-50">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-brand/10 rounded-lg flex items-center justify-center mr-2">
+                                        <i class="fas fa-truck text-brand text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-gray-800 text-sm font-medium">威海仓 → 中心店</div>
+                                        <div class="text-gray-400 text-xs">WZZB20250401001</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-brand">78</div>
+                                    <div class="text-gray-400 text-xs">总分</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-gray-400">剩余可追加时间</span>
+                                <span class="text-warning font-medium">18小时32分</span>
+                            </div>
+                        </div>
+
+                        <!-- 柜组列表 -->
+                        <div class="px-4 py-2 space-y-1">
+                            <div class="text-gray-500 text-xs mb-1">选择要追加评价的柜组</div>
+
+                            <!-- 冷冻组 -->
+                            <div class="flex items-center justify-between py-1 border-b border-gray-50 last:border-0 cursor-pointer hover:bg-gray-50 rounded-lg px-2 -mx-2" onclick="location.href='03-追加评价.html'">
+                                <div class="flex items-center">
+                                    <span class="w-5 h-5 rounded-full bg-success/20 flex items-center justify-center mr-2">
+                                        <i class="fas fa-check text-success text-xs"></i>
+                                    </span>
+                                    <span class="text-gray-700 text-xs">冷冻组</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="text-lg font-bold text-success mr-2">85</span>
+                                    <span class="text-xs text-gray-400">04-06 14:30</span>
+                                    <i class="fas fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                                </div>
+                            </div>
+
+                            <!-- 休闲组 -->
+                            <div class="flex items-center justify-between py-1 border-b border-gray-50 last:border-0 cursor-pointer hover:bg-gray-50 rounded-lg px-2 -mx-2" onclick="location.href='03-追加评价.html'">
+                                <div class="flex items-center">
+                                    <span class="w-5 h-5 rounded-full bg-success/20 flex items-center justify-center mr-2">
+                                        <i class="fas fa-check text-success text-xs"></i>
+                                    </span>
+                                    <span class="text-gray-700 text-xs">休闲组</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="text-lg font-bold text-success mr-2">72</span>
+                                    <span class="text-xs text-gray-400">04-06 15:20</span>
+                                    <i class="fas fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 问题备注 -->
+                        <div class="px-4 py-2 border-t border-gray-100 bg-gray-50/50">
+                            <div class="flex flex-wrap gap-1">
+                                <span class="px-2 py-0.5 bg-danger/10 border border-danger text-danger rounded text-xs">商品破损 -2件</span>
+                                <span class="px-2 py-0.5 bg-warning/10 border border-warning text-warning rounded text-xs">配送延迟 15分钟</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========== 装载号2 - 待回复（可追加） ========== -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <!-- 装载号头部 -->
+                        <div class="px-4 py-3 border-b border-gray-50">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-brand/10 rounded-lg flex items-center justify-center mr-2">
+                                        <i class="fas fa-truck text-brand text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-gray-800 text-sm font-medium">烟台仓 → 中心店</div>
+                                        <div class="text-gray-400 text-xs">WZZB20250401002</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-brand">78</div>
+                                    <div class="text-gray-400 text-xs">总分</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-gray-400">剩余可追加时间</span>
+                                <span class="text-warning font-medium">6小时15分</span>
+                            </div>
+                        </div>
+
+                        <!-- 柜组列表 -->
+                        <div class="px-4 py-2 space-y-1">
+                            <div class="text-gray-500 text-xs mb-1">选择要追加评价的柜组</div>
+
+                            <!-- 日配组 -->
+                            <div class="flex items-center justify-between py-1 border-b border-gray-50 last:border-0 cursor-pointer hover:bg-gray-50 rounded-lg px-2 -mx-2" onclick="location.href='03-追加评价.html'">
+                                <div class="flex items-center">
+                                    <span class="w-5 h-5 rounded-full bg-success/20 flex items-center justify-center mr-2">
+                                        <i class="fas fa-check text-success text-xs"></i>
+                                    </span>
+                                    <span class="text-gray-700 text-xs">日配组</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="text-lg font-bold text-success mr-2">88</span>
+                                    <span class="text-xs text-gray-400">04-06 09:45</span>
+                                    <i class="fas fa-chevron-right text-gray-300 text-xs ml-2"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========== 提示：已超过24小时 ========== -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden opacity-60">
+                        <div class="px-4 py-3 border-b border-gray-50">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center mr-2">
+                                        <i class="fas fa-truck text-gray-400 text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-gray-500 text-sm">威海仓 → 中心店</div>
+                                        <div class="text-gray-400 text-xs">WZZB20250401003</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-gray-400">92</div>
+                                    <div class="text-gray-400 text-xs">总分</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center text-xs text-gray-400">
+                                <i class="fas fa-lock mr-1"></i>
+                                已超过24小时，无法追加评价
+                            </div>
+                        </div>
+                        <!-- 柜组列表 -->
+                        <div class="px-4 py-2 space-y-2 bg-gray-50/50">
+                            <div class="flex items-center justify-between py-2">
+                                <div class="flex items-center">
+                                    <span class="w-5 h-5 rounded-full bg-success/20 flex items-center justify-center mr-2">
+                                        <i class="fas fa-check text-success text-xs"></i>
+                                    </span>
+                                    <span class="text-gray-500 text-sm">饮料组</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="text-lg font-bold text-gray-400 mr-2">92</span>
+                                    <span class="text-xs text-gray-400">04-05 10:00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                </div>
+
+                <!-- 底部导航栏 -->
+                <div class="bottom-nav">
+                    <div class="nav-items-wrapper">
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='../index.html'">
+                            <i class="fas fa-home"></i>
+                            <span>首页</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='04-评价列表.html'">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>评价记录</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='06-移动端看板.html'">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>数据看板</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='07-我的.html'">
+                            <i class="fas fa-user"></i>
+                            <span>我的</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

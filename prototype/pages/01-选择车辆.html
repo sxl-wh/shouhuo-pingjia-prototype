@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>选择车辆 - 物流评价平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+            background: #e8e8e8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .device-frame {
+            width: 375px;
+            height: 812px;
+            border: 12px solid #111;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            background: #f5f5f5;
+            position: relative;
+        }
+
+        .device-frame::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 6px;
+            background: #111;
+            border-radius: 3px;
+            z-index: 1000;
+        }
+
+        #app {
+            width: 375px;
+            height: 812px;
+            overflow-y: auto;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        #app::-webkit-scrollbar { display: none; }
+
+        .bg-white { background: white; }
+        .bg-gray-100 { background: #f3f4f6; }
+        .bg-blue-50 { background: #eff6ff; }
+        .bg-blue-500 { background: #3b82f6; }
+        .bg-blue-400 { background: #60a5fa; }
+
+        .text-white { color: white; }
+        .text-gray-400 { color: #9ca3af; }
+        .text-gray-500 { color: #6b7280; }
+        .text-gray-600 { color: #4b5563; }
+        .text-gray-800 { color: #1f2937; }
+        .text-blue-500 { color: #3b82f6; }
+        .text-blue-600 { color: #2563eb; }
+
+        .text-xs { font-size: 11px; }
+        .text-sm { font-size: 12px; }
+        .text-base { font-size: 16px; }
+        .text-lg { font-size: 18px; }
+
+        .font-medium { font-weight: 500; }
+
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .space-x-2 > * + * { margin-left: 8px; }
+        .space-y-3 > * + * { margin-top: 12px; }
+
+        .px-3 { padding-left: 12px; padding-right: 12px; }
+        .px-4 { padding-left: 16px; padding-right: 16px; }
+        .py-1 { padding-top: 4px; padding-bottom: 4px; }
+        .py-2 { padding-top: 8px; padding-bottom: 8px; }
+        .py-3 { padding-top: 12px; padding-bottom: 12px; }
+        .px-4 { padding-left: 16px; padding-right: 16px; }
+
+        .mt-3 { margin-top: 12px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mr-1 { margin-right: 4px; }
+        .mr-3 { margin-right: 12px; }
+        .mr-4 { margin-right: 16px; }
+        .ml-1 { margin-left: 4px; }
+
+        .rounded-xl { border-radius: 12px; }
+        .rounded-lg { border-radius: 8px; }
+        .rounded-full { border-radius: 9999px; }
+
+        .shadow-sm { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); }
+        .overflow-hidden { overflow: hidden; }
+
+        .sticky { position: sticky; }
+        .top-0 { top: 0; }
+        .z-50 { z-index: 50; }
+
+        .border-b { border-bottom: 1px solid #e5e7eb; }
+        .border-gray-100 { border-color: #f3f4f6; }
+
+        .w-10 { width: 40px; }
+        .h-10 { height: 40px; }
+        .h-1 { height: 4px; }
+
+        .page-container { width: 100%; height: 812px; background: #f5f5f5; position: relative; display: flex; flex-direction: column; }
+        .page-content { flex: 1; padding-bottom: 80px; background: #f5f5f5; overflow-y: auto; }
+
+        .nav-header {
+            background: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .nav-header-left { display: flex; align-items: center; gap: 8px; }
+        .nav-header-title { font-size: 16px; font-weight: 500; color: #1f2937; }
+        .nav-header-right { display: flex; align-items: center; gap: 8px; }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            padding: 8px 16px 20px;
+            z-index: 100;
+        }
+
+        .nav-items-wrapper {
+            display: flex;
+            justify-content: space-around;
+            margin-top: -6px;
+        }
+
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4px 16px;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .bottom-nav-item i { font-size: 18px; margin-bottom: 2px; }
+        .bottom-nav-item span { font-size: 10px; }
+        .cursor-pointer { cursor: pointer; }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: #3b82f6;
+            color: white;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .bg-gradient-to-r { background: linear-gradient(to right, #60a5fa, #3b82f6); }
+    </style>
+</head>
+<body>
+    <div class="device-frame">
+        <div id="app">
+            <div class="page-container">
+                <!-- 顶部导航 -->
+                <div class="nav-header">
+                    <div class="nav-header-left">
+                        <i class="fas fa-arrow-left text-gray-500" style="cursor: pointer;" onclick="window.location.href='../index.html'"></i>
+                        <span class="nav-header-title">收车检查</span>
+                    </div>
+                    <span class="text-gray-400 text-xs">共2辆待检</span>
+                </div>
+
+                <!-- 筛选标签 -->
+                <div class="bg-white px-4 py-2 flex" style="border-bottom: 1px solid #f3f4f6;">
+                    <span class="px-3 py-1 bg-blue-500 text-white rounded-full text-xs">全部2</span>
+                </div>
+
+                <!-- 车辆列表 -->
+                <div class="px-3 mt-3 space-y-3 pb-6" style="background: #f5f5f5; flex: 1; overflow-y: auto; padding-bottom: 80px;">
+
+                    <!-- 车辆卡片1 - 冷链车 -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <div class="h-1 bg-gradient-to-r" style="background: linear-gradient(to right, #60a5fa, #3b82f6);"></div>
+                        <div class="px-4 py-3">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-snowflake text-blue-500 text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-gray-800 font-medium">鲁K88888</div>
+                                        <div class="text-gray-400 text-xs">装载号：WZZB20250402001</div>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs">冷链车</span>
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500 mb-2">
+                                <i class="fas fa-warehouse mr-1"></i>
+                                <span class="mr-4">威海仓</span>
+                                <i class="fas fa-clock mr-1"></i>
+                                <span>预计14:30到达</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="text-xs text-gray-400">司机：张师傅 · 138****8888</div>
+                                <button class="btn-primary" onclick="window.location.href='01-温度检查.html'">
+                                    收车检查
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 车辆卡片2 - 冷链车 -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <div class="h-1 bg-gradient-to-r" style="background: linear-gradient(to right, #60a5fa, #3b82f6);"></div>
+                        <div class="px-4 py-3">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-snowflake text-blue-500 text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-gray-800 font-medium">鲁K99999</div>
+                                        <div class="text-gray-400 text-xs">装载号：WZZB20250402002</div>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs">冷链车</span>
+                            </div>
+                            <div class="flex items-center text-xs text-gray-500 mb-2">
+                                <i class="fas fa-warehouse mr-1"></i>
+                                <span class="mr-4">青岛仓</span>
+                                <i class="fas fa-clock mr-1"></i>
+                                <span>预计15:00到达</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="text-xs text-gray-400">司机：李师傅 · 139****9999</div>
+                                <button class="btn-primary" onclick="window.location.href='01-温度检查.html'">
+                                    收车检查
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 底部导航栏 -->
+                <div class="bottom-nav">
+                    <div class="nav-items-wrapper">
+                        <div class="bottom-nav-item cursor-pointer" style="color: #c6211a;" onclick="location.href='../index.html'">
+                            <i class="fas fa-home"></i>
+                            <span>首页</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='04-评价列表.html'">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>评价记录</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='06-移动端看板.html'">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>数据看板</span>
+                        </div>
+                        <div class="bottom-nav-item cursor-pointer" style="color: #9ca3af;" onclick="location.href='07-我的.html'">
+                            <i class="fas fa-user"></i>
+                            <span>我的</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
